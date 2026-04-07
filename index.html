@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Life of a Pineapple</title>
+<style>
+  :root {
+    --gold: #F5C518;
+    --gold-light: #FDE68A;
+    --green: #2D5016;
+    --green-light: #4A7C23;
+    --cream: #FFF8E7;
+    --cream-dark: #F5EDDA;
+    --brown: #5C3D1A;
+    --text: #2C1810;
+    --stamp-red: #C0392B;
+    --stamp-blue: #2C3E8C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    background: linear-gradient(180deg, var(--gold-light) 0%, var(--cream) 100%);
+    position: relative;
+  }
+
+  .hero-pineapple {
+    font-size: 6rem;
+    margin-bottom: 1rem;
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: var(--brown);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--green);
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  .hero .scroll-hint {
+    font-size: 0.85rem;
+    color: var(--brown);
+    opacity: 0.6;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* ── Mascot Picker ── */
+  .mascot-picker {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  .mascot-picker-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid rgba(92,61,26,0.15);
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    font-family: inherit;
+    color: var(--brown);
+  }
+
+  .mascot-picker-btn:hover {
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .mascot-picker-btn .btn-preview {
+    width: 28px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mascot-picker-btn .btn-preview svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mascot-picker-btn .btn-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green);
+  }
+
+  .mascot-picker-btn .btn-name {
+    font-family: 'Georgia', serif;
+    font-size: 0.95rem;
+  }
+
+  .mascot-picker-btn .btn-arrow {
+    font-size: 0.6rem;
+    opacity: 0.5;
+    transition: transform 0.2s ease;
+  }
+
+  .mascot-picker.open .btn-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown grid */
+  .mascot-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    border: 1px solid rgba(92,61,26,0.1);
+    padding: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    width: max-content;
+    max-width: 90vw;
+  }
+
+  .mascot-picker.open .mascot-dropdown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .mascot-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    background: none;
+    font-family: inherit;
+    color: var(--text);
+    min-width: 80px;
+  }
+
+  .mascot-option:hover {
+    background: var(--gold-light);
+    border-color: var(--gold);
+  }
+
+  .mascot-option.selected {
+    border-color: var(--gold);
+    background: rgba(245,197,24,0.1);
+  }
+
+  .mascot-option .opt-preview {
+    width: 40px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mascot-option .opt-preview svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mascot-option .opt-name {
+    font-family: 'Courier New', monospace;
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--brown);
+  }
+
+  @media (max-width: 700px) {
+    .mascot-dropdown {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--brown);
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .timeline.visible {
+    transform: translateY(0);
+  }
+
+  .timeline-svg {
+    display: block;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .timeline-path-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.12);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .timeline-path-progress {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(245,197,24,0.4));
+    transition: stroke-dashoffset 0.5s ease;
+  }
+
+  .timeline-stop {
+    cursor: pointer;
+  }
+
+  .timeline-stop circle {
+    fill: rgba(255,255,255,0.25);
+    stroke: rgba(255,255,255,0.5);
+    stroke-width: 1.5;
+    transition: all 0.25s ease;
+  }
+
+  .timeline-stop.visited circle {
+    fill: var(--gold);
+    stroke: var(--gold-light);
+  }
+
+  .timeline-stop.active circle {
+    fill: var(--gold);
+    stroke: #fff;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px rgba(245,197,24,0.6));
+  }
+
+  .timeline-stop:hover circle {
+    r: 12;
+    fill: var(--gold-light);
+    stroke: #fff;
+  }
+
+  .timeline-stop text {
+    fill: rgba(255,255,255,0.4);
+    font-family: 'Courier New', monospace;
+    font-size: 21px;
+    text-anchor: middle;
+    transition: fill 0.25s ease;
+    pointer-events: none;
+  }
+
+  .timeline-stop.visited text,
+  .timeline-stop.active text {
+    fill: var(--gold-light);
+  }
+
+  /* ── Pineapple traveler ── */
+  .timeline-pineapple {
+    transition: transform 0.5s ease;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+    overflow: visible;
+  }
+
+  /* ── Tooltip ── */
+  .timeline-tooltip {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .timeline-tooltip.show {
+    opacity: 1;
+  }
+
+  .timeline-tooltip rect {
+    fill: rgba(0,0,0,0.85);
+    rx: 8;
+    ry: 8;
+  }
+
+  .timeline-tooltip text {
+    fill: #fff;
+    font-family: 'Georgia', serif;
+    font-size: 24px;
+    text-anchor: middle;
+  }
+
+  .timeline-tooltip .tt-year {
+    fill: var(--gold);
+    font-family: 'Courier New', monospace;
+    font-size: 19.5px;
+    font-weight: bold;
+  }
+
+  .timeline-tooltip .tt-location {
+    fill: rgba(255,255,255,0.6);
+    font-family: 'Courier New', monospace;
+    font-size: 16.5px;
+  }
+
+  /* ── Era Sections ── */
+  .era-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 2rem 3rem;
+    position: relative;
+  }
+
+  .era-section:nth-child(even) {
+    background: var(--cream-dark);
+  }
+
+  .era-content {
+    max-width: 800px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .era-content.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .era-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .era-date {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: var(--green-light);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  .era-title {
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    color: var(--brown);
+    line-height: 1.2;
+  }
+
+  .era-narrative {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .pineapple-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold-light);
+    color: var(--brown);
+    border: 1px solid var(--gold);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    align-self: flex-start;
+  }
+
+  .era-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  /* ── Passport Stamp ── */
+  .stamp {
+    width: 180px;
+    height: 180px;
+    border: 3px double var(--stamp-red);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    transform: rotate(-8deg);
+    position: relative;
+    opacity: 0.85;
+  }
+
+  .stamp::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 2px dashed var(--stamp-red);
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+
+  .stamp.blue {
+    border-color: var(--stamp-blue);
+  }
+  .stamp.blue::before {
+    border-color: var(--stamp-blue);
+  }
+
+  .stamp.green {
+    border-color: var(--green);
+  }
+  .stamp.green::before {
+    border-color: var(--green);
+  }
+
+  .stamp-location {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--stamp-red);
+  }
+
+  .stamp.blue .stamp-location { color: var(--stamp-blue); }
+  .stamp.green .stamp-location { color: var(--green); }
+
+  .stamp-icon {
+    font-size: 2rem;
+    margin: 0.25rem 0;
+  }
+
+  .stamp-year {
+    font-family: 'Courier New', monospace;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--stamp-red);
+  }
+
+  .stamp.blue .stamp-year { color: var(--stamp-blue); }
+  .stamp.green .stamp-year { color: var(--green); }
+
+  /* ── Mini Map ── */
+  .mini-map {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .mini-map svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .mini-map polygon {
+    transition: fill 0.4s ease, stroke 0.4s ease;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--brown);
+    color: var(--cream);
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .footer a {
+    color: var(--gold);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .era-content {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .era-visual {
+      order: -1;
+    }
+
+    .pineapple-status {
+      align-self: center;
+    }
+
+    .stamp {
+      width: 150px;
+      height: 150px;
+    }
+
+    .timeline-stop text {
+      display: none;
+    }
+
+    .era-section {
+      padding: 4rem 1.25rem 2rem;
+    }
+
+    .mini-map {
+      max-width: 220px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-pineapple" id="hero-pineapple"></div>
+  <h1>The Life of a Pineapple</h1>
+  <p>From sacred fruit to pizza topping &mdash; how one spiky plant conquered the world over 3,000 years.</p>
+  <div class="mascot-picker" id="mascot-picker">
+    <button class="mascot-picker-btn" id="mascot-btn" onclick="togglePicker()">
+      <div class="btn-preview" id="btn-preview"></div>
+      <div>
+        <div class="btn-label">Your guide</div>
+        <div class="btn-name" id="btn-name"></div>
+      </div>
+      <span class="btn-arrow">&#9660;</span>
+    </button>
+    <div class="mascot-dropdown" id="mascot-dropdown"></div>
+  </div>
+  <span class="scroll-hint">&#8595; Scroll to begin the journey</span>
+</div>
+
+<nav class="timeline" id="timeline">
+  <svg class="timeline-svg" id="timeline-svg" viewBox="0 0 900 180" preserveAspectRatio="xMidYMid meet"></svg>
+</nav>
+
+<main id="eras"></main>
+
+<div class="footer">
+  Made with 🍍 at a hackathon &mdash; 2026
+</div>
+
+<script>
+// ── Mascot SVG definitions ──
+const MASCOTS = {
+  'classic-pixel': {
+    name: 'Classic Pixel',
+    // Large version for hero (viewBox-based, scales with container)
+    hero: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:120px;height:165px"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="2" height="2" fill="#4A7C23"/><rect x="9" y="3" width="2" height="2" fill="#4A7C23"/><rect x="7" y="2" width="2" height="3" fill="#3A6B1E"/><rect x="4" y="5" width="2" height="2" fill="#4A7C23"/><rect x="10" y="5" width="2" height="2" fill="#4A7C23"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#E8B40E"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#D4A00A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#E8B40E"/><rect x="5" y="19" width="6" height="2" fill="#D4A00A"/><rect x="5" y="8" width="1" height="1" fill="#D4A00A"/><rect x="8" y="8" width="1" height="1" fill="#D4A00A"/><rect x="11" y="8" width="1" height="1" fill="#D4A00A"/><rect x="4" y="10" width="1" height="1" fill="#C89508"/><rect x="7" y="10" width="1" height="1" fill="#C89508"/><rect x="10" y="10" width="1" height="1" fill="#C89508"/><rect x="5" y="12" width="1" height="1" fill="#D4A00A"/><rect x="8" y="12" width="1" height="1" fill="#D4A00A"/><rect x="11" y="12" width="1" height="1" fill="#D4A00A"/><rect x="4" y="14" width="1" height="1" fill="#C89508"/><rect x="7" y="14" width="1" height="1" fill="#C89508"/><rect x="10" y="14" width="1" height="1" fill="#C89508"/></svg>`,
+    // Small inline SVG content for embedding inside the timeline SVG
+    timeline: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="2" height="2" fill="#4A7C23"/><rect x="9" y="3" width="2" height="2" fill="#4A7C23"/><rect x="7" y="2" width="2" height="3" fill="#3A6B1E"/><rect x="4" y="5" width="2" height="2" fill="#4A7C23"/><rect x="10" y="5" width="2" height="2" fill="#4A7C23"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#E8B40E"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#D4A00A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#E8B40E"/><rect x="5" y="19" width="6" height="2" fill="#D4A00A"/></svg>`,
+    stamp: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:2rem;height:2.75rem"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="6" height="2" fill="#3A6B1E"/><rect x="4" y="5" width="2" height="2" fill="#4A7C23"/><rect x="10" y="5" width="2" height="2" fill="#4A7C23"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#E8B40E"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#D4A00A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#E8B40E"/><rect x="5" y="19" width="6" height="2" fill="#D4A00A"/></svg>`
+  },
+  'chunky-pixel': {
+    name: 'Chunky Pixel',
+    hero: `<svg viewBox="0 0 10 14" shape-rendering="crispEdges" style="width:120px;height:168px"><rect x="4" y="0" width="2" height="1" fill="#2D5016"/><rect x="3" y="1" width="1" height="2" fill="#4A7C23"/><rect x="6" y="1" width="1" height="2" fill="#4A7C23"/><rect x="4" y="1" width="2" height="2" fill="#3A6B1E"/><rect x="2" y="2" width="1" height="2" fill="#2D5016"/><rect x="7" y="2" width="1" height="2" fill="#2D5016"/><rect x="2" y="4" width="6" height="2" fill="#F5C518"/><rect x="2" y="6" width="6" height="2" fill="#E8B40E"/><rect x="2" y="8" width="6" height="2" fill="#F5C518"/><rect x="3" y="10" width="4" height="2" fill="#D4A00A"/><rect x="4" y="12" width="2" height="1" fill="#C89508"/><rect x="3" y="5" width="1" height="1" fill="#D4A00A"/><rect x="6" y="5" width="1" height="1" fill="#D4A00A"/><rect x="4" y="7" width="1" height="1" fill="#C89508"/><rect x="3" y="9" width="1" height="1" fill="#D4A00A"/><rect x="6" y="9" width="1" height="1" fill="#D4A00A"/></svg>`,
+    timeline: `<svg viewBox="0 0 10 14" shape-rendering="crispEdges"><rect x="4" y="0" width="2" height="1" fill="#2D5016"/><rect x="3" y="1" width="1" height="2" fill="#4A7C23"/><rect x="6" y="1" width="1" height="2" fill="#4A7C23"/><rect x="4" y="1" width="2" height="2" fill="#3A6B1E"/><rect x="2" y="2" width="1" height="2" fill="#2D5016"/><rect x="7" y="2" width="1" height="2" fill="#2D5016"/><rect x="2" y="4" width="6" height="2" fill="#F5C518"/><rect x="2" y="6" width="6" height="2" fill="#E8B40E"/><rect x="2" y="8" width="6" height="2" fill="#F5C518"/><rect x="3" y="10" width="4" height="2" fill="#D4A00A"/><rect x="4" y="12" width="2" height="1" fill="#C89508"/></svg>`,
+    stamp: `<svg viewBox="0 0 10 14" shape-rendering="crispEdges" style="width:2rem;height:2.8rem"><rect x="4" y="0" width="2" height="1" fill="#2D5016"/><rect x="3" y="1" width="1" height="2" fill="#4A7C23"/><rect x="6" y="1" width="1" height="2" fill="#4A7C23"/><rect x="4" y="1" width="2" height="2" fill="#3A6B1E"/><rect x="2" y="2" width="1" height="2" fill="#2D5016"/><rect x="7" y="2" width="1" height="2" fill="#2D5016"/><rect x="2" y="4" width="6" height="2" fill="#F5C518"/><rect x="2" y="6" width="6" height="2" fill="#E8B40E"/><rect x="2" y="8" width="6" height="2" fill="#F5C518"/><rect x="3" y="10" width="4" height="2" fill="#D4A00A"/><rect x="4" y="12" width="2" height="1" fill="#C89508"/></svg>`
+  },
+  'pixel-outline': {
+    name: 'Pixel Outline',
+    hero: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges" style="width:120px;height:160px"><rect x="7" y="0" width="4" height="1" fill="#2C1810"/><rect x="5" y="1" width="2" height="1" fill="#2C1810"/><rect x="11" y="1" width="2" height="1" fill="#2C1810"/><rect x="3" y="2" width="2" height="1" fill="#2C1810"/><rect x="13" y="2" width="2" height="1" fill="#2C1810"/><rect x="3" y="3" width="1" height="3" fill="#2C1810"/><rect x="14" y="3" width="1" height="3" fill="#2C1810"/><rect x="3" y="6" width="1" height="1" fill="#2C1810"/><rect x="14" y="6" width="1" height="1" fill="#2C1810"/><rect x="2" y="7" width="1" height="1" fill="#2C1810"/><rect x="15" y="7" width="1" height="1" fill="#2C1810"/><rect x="2" y="8" width="1" height="10" fill="#2C1810"/><rect x="15" y="8" width="1" height="10" fill="#2C1810"/><rect x="3" y="18" width="1" height="2" fill="#2C1810"/><rect x="14" y="18" width="1" height="2" fill="#2C1810"/><rect x="4" y="20" width="2" height="1" fill="#2C1810"/><rect x="12" y="20" width="2" height="1" fill="#2C1810"/><rect x="6" y="21" width="6" height="1" fill="#2C1810"/><rect x="7" y="1" width="4" height="1" fill="#4A7C23"/><rect x="5" y="2" width="2" height="1" fill="#4A7C23"/><rect x="11" y="2" width="2" height="1" fill="#4A7C23"/><rect x="4" y="3" width="2" height="3" fill="#2D5016"/><rect x="12" y="3" width="2" height="3" fill="#2D5016"/><rect x="6" y="2" width="6" height="4" fill="#3A6B1E"/><rect x="4" y="6" width="10" height="1" fill="#4A7C23"/><rect x="3" y="7" width="12" height="1" fill="#F5C518"/><rect x="3" y="8" width="12" height="2" fill="#F5C518"/><rect x="3" y="10" width="12" height="2" fill="#E8B40E"/><rect x="3" y="12" width="12" height="2" fill="#F5C518"/><rect x="3" y="14" width="12" height="2" fill="#D4A00A"/><rect x="3" y="16" width="12" height="2" fill="#E8B40E"/><rect x="4" y="18" width="10" height="2" fill="#D4A00A"/><rect x="6" y="20" width="6" height="1" fill="#C89508"/><rect x="5" y="9" width="1" height="1" fill="#C89508"/><rect x="9" y="9" width="1" height="1" fill="#C89508"/><rect x="13" y="9" width="1" height="1" fill="#C89508"/><rect x="7" y="11" width="1" height="1" fill="#C89508"/><rect x="11" y="11" width="1" height="1" fill="#C89508"/><rect x="5" y="13" width="1" height="1" fill="#C89508"/><rect x="9" y="13" width="1" height="1" fill="#C89508"/><rect x="13" y="13" width="1" height="1" fill="#C89508"/><rect x="7" y="15" width="1" height="1" fill="#C89508"/><rect x="11" y="15" width="1" height="1" fill="#C89508"/><rect x="5" y="17" width="1" height="1" fill="#C89508"/><rect x="9" y="17" width="1" height="1" fill="#C89508"/></svg>`,
+    timeline: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges"><rect x="7" y="0" width="4" height="1" fill="#2C1810"/><rect x="5" y="1" width="2" height="1" fill="#2C1810"/><rect x="11" y="1" width="2" height="1" fill="#2C1810"/><rect x="3" y="2" width="2" height="1" fill="#2C1810"/><rect x="13" y="2" width="2" height="1" fill="#2C1810"/><rect x="3" y="3" width="1" height="3" fill="#2C1810"/><rect x="14" y="3" width="1" height="3" fill="#2C1810"/><rect x="2" y="7" width="1" height="11" fill="#2C1810"/><rect x="15" y="7" width="1" height="11" fill="#2C1810"/><rect x="3" y="18" width="1" height="2" fill="#2C1810"/><rect x="14" y="18" width="1" height="2" fill="#2C1810"/><rect x="6" y="21" width="6" height="1" fill="#2C1810"/><rect x="6" y="2" width="6" height="4" fill="#3A6B1E"/><rect x="4" y="3" width="2" height="3" fill="#2D5016"/><rect x="12" y="3" width="2" height="3" fill="#2D5016"/><rect x="3" y="7" width="12" height="11" fill="#F5C518"/><rect x="4" y="18" width="10" height="2" fill="#D4A00A"/><rect x="6" y="20" width="6" height="1" fill="#C89508"/></svg>`,
+    stamp: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges" style="width:2rem;height:2.67rem"><rect x="7" y="0" width="4" height="1" fill="#2C1810"/><rect x="5" y="1" width="2" height="1" fill="#2C1810"/><rect x="11" y="1" width="2" height="1" fill="#2C1810"/><rect x="3" y="2" width="2" height="1" fill="#2C1810"/><rect x="13" y="2" width="2" height="1" fill="#2C1810"/><rect x="3" y="3" width="1" height="3" fill="#2C1810"/><rect x="14" y="3" width="1" height="3" fill="#2C1810"/><rect x="2" y="7" width="1" height="11" fill="#2C1810"/><rect x="15" y="7" width="1" height="11" fill="#2C1810"/><rect x="6" y="21" width="6" height="1" fill="#2C1810"/><rect x="6" y="2" width="6" height="4" fill="#3A6B1E"/><rect x="3" y="7" width="12" height="11" fill="#F5C518"/><rect x="4" y="18" width="10" height="2" fill="#D4A00A"/><rect x="6" y="20" width="6" height="1" fill="#C89508"/></svg>`
+  },
+  'pixel-warm': {
+    name: 'Pixel Warm',
+    hero: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:120px;height:165px"><rect x="7" y="0" width="2" height="2" fill="#1B4D2E"/><rect x="5" y="1" width="2" height="2" fill="#2E7D47"/><rect x="9" y="1" width="2" height="2" fill="#2E7D47"/><rect x="3" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="11" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="5" y="3" width="6" height="2" fill="#2E7D47"/><rect x="4" y="5" width="2" height="2" fill="#2E7D47"/><rect x="10" y="5" width="2" height="2" fill="#2E7D47"/><rect x="4" y="7" width="8" height="2" fill="#F59E18"/><rect x="3" y="9" width="10" height="2" fill="#E87B0E"/><rect x="3" y="11" width="10" height="2" fill="#F5B318"/><rect x="3" y="13" width="10" height="2" fill="#D4660A"/><rect x="3" y="15" width="10" height="2" fill="#F59E18"/><rect x="4" y="17" width="8" height="2" fill="#E87B0E"/><rect x="5" y="19" width="6" height="2" fill="#D4660A"/><rect x="5" y="8" width="1" height="1" fill="#D4660A"/><rect x="8" y="8" width="1" height="1" fill="#D4660A"/><rect x="11" y="8" width="1" height="1" fill="#D4660A"/><rect x="4" y="10" width="1" height="1" fill="#C85A08"/><rect x="7" y="10" width="1" height="1" fill="#C85A08"/><rect x="10" y="10" width="1" height="1" fill="#C85A08"/></svg>`,
+    timeline: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#1B4D2E"/><rect x="5" y="1" width="2" height="2" fill="#2E7D47"/><rect x="9" y="1" width="2" height="2" fill="#2E7D47"/><rect x="3" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="11" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="5" y="3" width="6" height="2" fill="#2E7D47"/><rect x="4" y="7" width="8" height="2" fill="#F59E18"/><rect x="3" y="9" width="10" height="2" fill="#E87B0E"/><rect x="3" y="11" width="10" height="2" fill="#F5B318"/><rect x="3" y="13" width="10" height="2" fill="#D4660A"/><rect x="3" y="15" width="10" height="2" fill="#F59E18"/><rect x="4" y="17" width="8" height="2" fill="#E87B0E"/><rect x="5" y="19" width="6" height="2" fill="#D4660A"/></svg>`,
+    stamp: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:2rem;height:2.75rem"><rect x="7" y="0" width="2" height="2" fill="#1B4D2E"/><rect x="5" y="1" width="2" height="2" fill="#2E7D47"/><rect x="9" y="1" width="2" height="2" fill="#2E7D47"/><rect x="3" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="11" y="2" width="2" height="3" fill="#1B4D2E"/><rect x="4" y="7" width="8" height="2" fill="#F59E18"/><rect x="3" y="9" width="10" height="6" fill="#E87B0E"/><rect x="3" y="15" width="10" height="2" fill="#F59E18"/><rect x="4" y="17" width="8" height="2" fill="#E87B0E"/><rect x="5" y="19" width="6" height="2" fill="#D4660A"/></svg>`
+  },
+  'pixel-mono': {
+    name: 'Pixel Monochrome',
+    hero: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:120px;height:165px"><rect x="7" y="0" width="2" height="2" fill="#2C1810"/><rect x="5" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="9" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="3" y="2" width="2" height="3" fill="#2C1810"/><rect x="11" y="2" width="2" height="3" fill="#2C1810"/><rect x="5" y="3" width="6" height="2" fill="#5C3D1A"/><rect x="4" y="5" width="2" height="2" fill="#5C3D1A"/><rect x="10" y="5" width="2" height="2" fill="#5C3D1A"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#FDE68A"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#FDE68A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#FDE68A"/><rect x="5" y="19" width="6" height="2" fill="#F5C518"/></svg>`,
+    timeline: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#2C1810"/><rect x="5" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="9" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="3" y="2" width="2" height="3" fill="#2C1810"/><rect x="11" y="2" width="2" height="3" fill="#2C1810"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#FDE68A"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#FDE68A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#FDE68A"/><rect x="5" y="19" width="6" height="2" fill="#F5C518"/></svg>`,
+    stamp: `<svg viewBox="0 0 16 22" shape-rendering="crispEdges" style="width:2rem;height:2.75rem"><rect x="7" y="0" width="2" height="2" fill="#2C1810"/><rect x="5" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="9" y="1" width="2" height="2" fill="#5C3D1A"/><rect x="3" y="2" width="2" height="3" fill="#2C1810"/><rect x="11" y="2" width="2" height="3" fill="#2C1810"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="8" fill="#FDE68A"/><rect x="4" y="17" width="8" height="2" fill="#FDE68A"/><rect x="5" y="19" width="6" height="2" fill="#F5C518"/></svg>`
+  },
+  'pixel-crown': {
+    name: 'Pixel Crown',
+    hero: `<svg viewBox="0 0 18 26" shape-rendering="crispEdges" style="width:110px;height:159px"><rect x="8" y="0" width="2" height="2" fill="#1B5E20"/><rect x="6" y="1" width="2" height="2" fill="#2E7D32"/><rect x="10" y="1" width="2" height="2" fill="#2E7D32"/><rect x="4" y="2" width="2" height="2" fill="#1B5E20"/><rect x="12" y="2" width="2" height="2" fill="#1B5E20"/><rect x="2" y="3" width="2" height="3" fill="#2E7D32"/><rect x="14" y="3" width="2" height="3" fill="#2E7D32"/><rect x="4" y="4" width="2" height="2" fill="#388E3C"/><rect x="12" y="4" width="2" height="2" fill="#388E3C"/><rect x="6" y="3" width="6" height="3" fill="#43A047"/><rect x="8" y="2" width="2" height="1" fill="#388E3C"/><rect x="3" y="6" width="2" height="2" fill="#43A047"/><rect x="13" y="6" width="2" height="2" fill="#43A047"/><rect x="5" y="6" width="8" height="2" fill="#388E3C"/><rect x="4" y="8" width="10" height="1" fill="#2E7D32"/><rect x="4" y="9" width="10" height="2" fill="#FFD54F"/><rect x="4" y="11" width="10" height="2" fill="#FFCA28"/><rect x="4" y="13" width="10" height="2" fill="#FFB300"/><rect x="4" y="15" width="10" height="2" fill="#FFCA28"/><rect x="4" y="17" width="10" height="2" fill="#FFD54F"/><rect x="5" y="19" width="8" height="2" fill="#FFB300"/><rect x="6" y="21" width="6" height="2" fill="#FF8F00"/><rect x="7" y="23" width="4" height="1" fill="#E65100"/><rect x="6" y="10" width="1" height="1" fill="#FFB300"/><rect x="9" y="10" width="1" height="1" fill="#FFB300"/><rect x="12" y="10" width="1" height="1" fill="#FFB300"/><rect x="5" y="12" width="1" height="1" fill="#FF8F00"/><rect x="8" y="12" width="1" height="1" fill="#FF8F00"/><rect x="11" y="12" width="1" height="1" fill="#FF8F00"/><rect x="6" y="14" width="1" height="1" fill="#FFB300"/><rect x="9" y="14" width="1" height="1" fill="#FFB300"/><rect x="12" y="14" width="1" height="1" fill="#FFB300"/><rect x="5" y="16" width="1" height="1" fill="#FF8F00"/><rect x="8" y="16" width="1" height="1" fill="#FF8F00"/><rect x="11" y="16" width="1" height="1" fill="#FF8F00"/></svg>`,
+    timeline: `<svg viewBox="0 0 18 26" shape-rendering="crispEdges"><rect x="8" y="0" width="2" height="2" fill="#1B5E20"/><rect x="6" y="1" width="2" height="2" fill="#2E7D32"/><rect x="10" y="1" width="2" height="2" fill="#2E7D32"/><rect x="4" y="2" width="2" height="2" fill="#1B5E20"/><rect x="12" y="2" width="2" height="2" fill="#1B5E20"/><rect x="2" y="3" width="2" height="3" fill="#2E7D32"/><rect x="14" y="3" width="2" height="3" fill="#2E7D32"/><rect x="6" y="3" width="6" height="3" fill="#43A047"/><rect x="5" y="6" width="8" height="2" fill="#388E3C"/><rect x="4" y="9" width="10" height="14" fill="#FFD54F"/><rect x="6" y="21" width="6" height="2" fill="#FF8F00"/><rect x="7" y="23" width="4" height="1" fill="#E65100"/></svg>`,
+    stamp: `<svg viewBox="0 0 18 26" shape-rendering="crispEdges" style="width:2rem;height:2.89rem"><rect x="8" y="0" width="2" height="2" fill="#1B5E20"/><rect x="6" y="1" width="2" height="2" fill="#2E7D32"/><rect x="10" y="1" width="2" height="2" fill="#2E7D32"/><rect x="2" y="3" width="2" height="3" fill="#2E7D32"/><rect x="14" y="3" width="2" height="3" fill="#2E7D32"/><rect x="6" y="3" width="6" height="3" fill="#43A047"/><rect x="4" y="9" width="10" height="14" fill="#FFD54F"/><rect x="6" y="21" width="6" height="2" fill="#FF8F00"/></svg>`
+  },
+  'geo-facets': {
+    name: 'Geo Facets',
+    hero: `<svg viewBox="0 0 80 120" style="width:120px;height:180px"><g shape-rendering="crispEdges" transform="translate(20,0) scale(2.5)"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="6" height="2" fill="#3A6B1E"/><rect x="4" y="5" width="2" height="2" fill="#4A7C23"/><rect x="10" y="5" width="2" height="2" fill="#4A7C23"/></g><rect x="18" y="42" width="44" height="62" rx="16" fill="#F5C518"/><polygon points="40,46 50,56 40,66 30,56" fill="#E8B40E"/><polygon points="24,56 34,66 24,76 14,66" fill="#D4A00A" opacity="0.5"/><polygon points="56,56 66,66 56,76 46,66" fill="#D4A00A" opacity="0.5"/><polygon points="40,66 50,76 40,86 30,76" fill="#D4A00A"/><polygon points="40,86 48,92 40,100 32,92" fill="#E8B40E"/><rect x="0" y="42" width="18" height="62" fill="#FFF8E7"/><rect x="62" y="42" width="18" height="62" fill="#FFF8E7"/><rect x="0" y="104" width="80" height="16" fill="#FFF8E7"/></svg>`,
+    timeline: `<svg viewBox="0 0 80 120"><g shape-rendering="crispEdges" transform="translate(20,0) scale(2.5)"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="6" height="2" fill="#3A6B1E"/></g><rect x="18" y="42" width="44" height="62" rx="16" fill="#F5C518"/><polygon points="40,46 50,56 40,66 30,56" fill="#E8B40E"/><polygon points="40,66 50,76 40,86 30,76" fill="#D4A00A"/><polygon points="40,86 48,92 40,100 32,92" fill="#E8B40E"/></svg>`,
+    stamp: `<svg viewBox="0 0 80 120" style="width:2rem;height:3rem"><g shape-rendering="crispEdges" transform="translate(20,0) scale(2.5)"><rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/></g><rect x="18" y="42" width="44" height="62" rx="16" fill="#F5C518"/><polygon points="40,46 50,56 40,66 30,56" fill="#E8B40E"/><polygon points="40,66 50,76 40,86 30,76" fill="#D4A00A"/></svg>`
+  },
+  'geo-triangles': {
+    name: 'Geo Triangles',
+    hero: `<svg viewBox="0 0 80 120" style="width:120px;height:180px"><polygon points="40,0 36,22 44,22" fill="#2D5016"/><polygon points="30,5 24,24 36,22" fill="#4A7C23"/><polygon points="50,5 44,22 56,24" fill="#4A7C23"/><polygon points="22,10 18,26 30,24" fill="#3A6B1E"/><polygon points="58,10 50,24 62,26" fill="#3A6B1E"/><polygon points="40,30 62,55 58,90 48,105 32,105 22,90 18,55" fill="#F5C518"/><polygon points="40,30 50,50 40,65 30,50" fill="#FDE68A" opacity="0.5"/><polygon points="30,50 40,65 30,82 20,65" fill="#E8B40E" opacity="0.4"/><polygon points="50,50 60,65 50,82 40,65" fill="#E8B40E" opacity="0.4"/><polygon points="40,65 50,82 40,98 30,82" fill="#D4A00A" opacity="0.5"/><line x1="40" y1="30" x2="40" y2="98" stroke="#C89508" stroke-width="0.5" opacity="0.3"/></svg>`,
+    timeline: `<svg viewBox="0 0 80 120"><polygon points="40,0 36,22 44,22" fill="#2D5016"/><polygon points="30,5 24,24 36,22" fill="#4A7C23"/><polygon points="50,5 44,22 56,24" fill="#4A7C23"/><polygon points="40,30 62,55 58,90 48,105 32,105 22,90 18,55" fill="#F5C518"/><polygon points="40,30 50,50 40,65 30,50" fill="#FDE68A" opacity="0.5"/><polygon points="40,65 50,82 40,98 30,82" fill="#D4A00A" opacity="0.5"/></svg>`,
+    stamp: `<svg viewBox="0 0 80 120" style="width:2rem;height:3rem"><polygon points="40,0 36,22 44,22" fill="#2D5016"/><polygon points="30,5 24,24 36,22" fill="#4A7C23"/><polygon points="50,5 44,22 56,24" fill="#4A7C23"/><polygon points="40,30 62,55 58,90 48,105 32,105 22,90 18,55" fill="#F5C518"/><polygon points="40,30 50,50 40,65 30,50" fill="#FDE68A" opacity="0.5"/></svg>`
+  },
+  'iso-pixel': {
+    name: 'Iso Pixel',
+    hero: `<svg viewBox="0 0 80 120" style="width:120px;height:180px"><polygon points="40,4 34,16 46,16" fill="#2D5016"/><polygon points="32,8 24,20 38,18" fill="#4A7C23"/><polygon points="48,8 42,18 56,20" fill="#4A7C23"/><polygon points="26,14 20,26 34,22" fill="#3A6B1E"/><polygon points="54,14 46,22 60,26" fill="#3A6B1E"/><polygon points="40,30 22,52 22,88 40,108" fill="#E8B40E"/><polygon points="40,30 58,52 58,88 40,108" fill="#F5C518"/><polygon points="40,30 22,42 40,38 58,42" fill="#FDE68A"/><line x1="22" y1="60" x2="40" y2="56" stroke="#C89508" stroke-width="1"/><line x1="22" y1="72" x2="40" y2="68" stroke="#C89508" stroke-width="1"/><line x1="22" y1="84" x2="40" y2="80" stroke="#C89508" stroke-width="1"/><line x1="28" y1="48" x2="34" y2="100" stroke="#C89508" stroke-width="1"/><line x1="40" y1="56" x2="58" y2="60" stroke="#D4A00A" stroke-width="1"/><line x1="40" y1="68" x2="58" y2="72" stroke="#D4A00A" stroke-width="1"/><line x1="40" y1="80" x2="58" y2="84" stroke="#D4A00A" stroke-width="1"/><line x1="46" y1="100" x2="52" y2="48" stroke="#D4A00A" stroke-width="1"/><polygon points="40,108 22,88 22,92 40,112 58,92 58,88" fill="#C89508"/></svg>`,
+    timeline: `<svg viewBox="0 0 80 120"><polygon points="40,4 34,16 46,16" fill="#2D5016"/><polygon points="32,8 24,20 38,18" fill="#4A7C23"/><polygon points="48,8 42,18 56,20" fill="#4A7C23"/><polygon points="26,14 20,26 34,22" fill="#3A6B1E"/><polygon points="54,14 46,22 60,26" fill="#3A6B1E"/><polygon points="40,30 22,52 22,88 40,108" fill="#E8B40E"/><polygon points="40,30 58,52 58,88 40,108" fill="#F5C518"/><polygon points="40,30 22,42 40,38 58,42" fill="#FDE68A"/><polygon points="40,108 22,88 22,92 40,112 58,92 58,88" fill="#C89508"/></svg>`,
+    stamp: `<svg viewBox="0 0 80 120" style="width:2rem;height:3rem"><polygon points="40,4 34,16 46,16" fill="#2D5016"/><polygon points="32,8 24,20 38,18" fill="#4A7C23"/><polygon points="48,8 42,18 56,20" fill="#4A7C23"/><polygon points="40,30 22,52 22,88 40,108" fill="#E8B40E"/><polygon points="40,30 58,52 58,88 40,108" fill="#F5C518"/><polygon points="40,30 22,42 40,38 58,42" fill="#FDE68A"/></svg>`
+  },
+  'pixel-dither': {
+    name: 'Pixel Dither',
+    hero: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges" style="width:120px;height:160px"><rect x="8" y="0" width="2" height="2" fill="#2D5016"/><rect x="6" y="1" width="2" height="2" fill="#4A7C23"/><rect x="10" y="1" width="2" height="2" fill="#4A7C23"/><rect x="4" y="2" width="2" height="3" fill="#2D5016"/><rect x="12" y="2" width="2" height="3" fill="#2D5016"/><rect x="6" y="3" width="6" height="2" fill="#3A6B1E"/><rect x="5" y="5" width="8" height="2" fill="#4A7C23"/><rect x="4" y="7" width="10" height="14" fill="#F5C518"/><rect x="5" y="21" width="8" height="2" fill="#E8B40E"/><rect x="6" y="23" width="6" height="1" fill="#D4A00A"/><rect x="4" y="7" width="1" height="1" fill="#D4A00A"/><rect x="4" y="9" width="1" height="1" fill="#D4A00A"/><rect x="4" y="11" width="1" height="1" fill="#D4A00A"/><rect x="4" y="13" width="1" height="1" fill="#D4A00A"/><rect x="4" y="15" width="1" height="1" fill="#D4A00A"/><rect x="4" y="17" width="1" height="1" fill="#D4A00A"/><rect x="4" y="19" width="1" height="1" fill="#D4A00A"/><rect x="5" y="8" width="1" height="1" fill="#D4A00A"/><rect x="5" y="10" width="1" height="1" fill="#D4A00A"/><rect x="5" y="12" width="1" height="1" fill="#D4A00A"/><rect x="5" y="14" width="1" height="1" fill="#D4A00A"/><rect x="5" y="16" width="1" height="1" fill="#D4A00A"/><rect x="5" y="18" width="1" height="1" fill="#D4A00A"/><rect x="13" y="8" width="1" height="1" fill="#FDE68A"/><rect x="13" y="10" width="1" height="1" fill="#FDE68A"/><rect x="13" y="12" width="1" height="1" fill="#FDE68A"/><rect x="13" y="14" width="1" height="1" fill="#FDE68A"/><rect x="13" y="16" width="1" height="1" fill="#FDE68A"/><rect x="12" y="7" width="1" height="1" fill="#FDE68A"/><rect x="12" y="9" width="1" height="1" fill="#FDE68A"/><rect x="12" y="11" width="1" height="1" fill="#FDE68A"/><rect x="12" y="13" width="1" height="1" fill="#FDE68A"/><rect x="12" y="15" width="1" height="1" fill="#FDE68A"/><rect x="7" y="9" width="1" height="1" fill="#C89508"/><rect x="10" y="9" width="1" height="1" fill="#C89508"/><rect x="8" y="12" width="1" height="1" fill="#C89508"/><rect x="7" y="15" width="1" height="1" fill="#C89508"/><rect x="10" y="15" width="1" height="1" fill="#C89508"/><rect x="8" y="18" width="1" height="1" fill="#C89508"/></svg>`,
+    timeline: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges"><rect x="8" y="0" width="2" height="2" fill="#2D5016"/><rect x="6" y="1" width="2" height="2" fill="#4A7C23"/><rect x="10" y="1" width="2" height="2" fill="#4A7C23"/><rect x="4" y="2" width="2" height="3" fill="#2D5016"/><rect x="12" y="2" width="2" height="3" fill="#2D5016"/><rect x="6" y="3" width="6" height="2" fill="#3A6B1E"/><rect x="5" y="5" width="8" height="2" fill="#4A7C23"/><rect x="4" y="7" width="10" height="14" fill="#F5C518"/><rect x="5" y="21" width="8" height="2" fill="#E8B40E"/><rect x="6" y="23" width="6" height="1" fill="#D4A00A"/><rect x="4" y="7" width="1" height="1" fill="#D4A00A"/><rect x="4" y="9" width="1" height="1" fill="#D4A00A"/><rect x="4" y="11" width="1" height="1" fill="#D4A00A"/><rect x="5" y="8" width="1" height="1" fill="#D4A00A"/><rect x="5" y="10" width="1" height="1" fill="#D4A00A"/><rect x="13" y="8" width="1" height="1" fill="#FDE68A"/><rect x="13" y="10" width="1" height="1" fill="#FDE68A"/><rect x="12" y="7" width="1" height="1" fill="#FDE68A"/><rect x="12" y="9" width="1" height="1" fill="#FDE68A"/></svg>`,
+    stamp: `<svg viewBox="0 0 18 24" shape-rendering="crispEdges" style="width:2rem;height:2.67rem"><rect x="8" y="0" width="2" height="2" fill="#2D5016"/><rect x="6" y="1" width="2" height="2" fill="#4A7C23"/><rect x="10" y="1" width="2" height="2" fill="#4A7C23"/><rect x="4" y="2" width="2" height="3" fill="#2D5016"/><rect x="12" y="2" width="2" height="3" fill="#2D5016"/><rect x="4" y="7" width="10" height="14" fill="#F5C518"/><rect x="5" y="21" width="8" height="2" fill="#E8B40E"/><rect x="6" y="23" width="6" height="1" fill="#D4A00A"/></svg>`
+  },
+  'geo-stained': {
+    name: 'Geo Stained Glass',
+    hero: `<svg viewBox="0 0 80 120" style="width:120px;height:180px"><polygon points="40,2 34,24 46,24" fill="#2D5016" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="28,8 22,26 36,24" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="52,8 44,24 58,26" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="20,16 16,30 28,26" fill="#3A6B1E" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="60,16 52,26 64,30" fill="#3A6B1E" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="40,30 54,42 54,58 40,66 26,58 26,42" fill="#FDE68A" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="26,42 18,54 18,72 26,58" fill="#E8B40E" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="54,42 62,54 62,72 54,58" fill="#E8B40E" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="40,66 54,58 62,72 54,86 40,94 26,86 18,72 26,58" fill="#F5C518" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="40,94 54,86 50,104 40,110 30,104 26,86" fill="#D4A00A" stroke="#5C3D1A" stroke-width="1.5"/><line x1="40" y1="66" x2="40" y2="94" stroke="#5C3D1A" stroke-width="0.8"/></svg>`,
+    timeline: `<svg viewBox="0 0 80 120"><polygon points="40,2 34,24 46,24" fill="#2D5016" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="28,8 22,26 36,24" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="52,8 44,24 58,26" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="40,30 54,42 54,58 40,66 26,58 26,42" fill="#FDE68A" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="40,66 54,58 62,72 54,86 40,94 26,86 18,72 26,58" fill="#F5C518" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="40,94 54,86 50,104 40,110 30,104 26,86" fill="#D4A00A" stroke="#5C3D1A" stroke-width="1.5"/></svg>`,
+    stamp: `<svg viewBox="0 0 80 120" style="width:2rem;height:3rem"><polygon points="40,2 34,24 46,24" fill="#2D5016" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="28,8 22,26 36,24" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="52,8 44,24 58,26" fill="#4A7C23" stroke="#1a3a0e" stroke-width="1.5"/><polygon points="40,30 54,42 54,58 40,66 26,58 26,42" fill="#FDE68A" stroke="#5C3D1A" stroke-width="1.5"/><polygon points="40,66 54,58 62,72 54,86 40,94 26,86 18,72 26,58" fill="#F5C518" stroke="#5C3D1A" stroke-width="1.5"/></svg>`
+  },
+  'geo-lowpoly': {
+    name: 'Geo Low-Poly',
+    hero: `<svg viewBox="0 0 80 120" style="width:120px;height:180px"><polygon points="40,0 32,22 48,22" fill="#2D5016"/><polygon points="32,4 22,20 36,22" fill="#4A7C23"/><polygon points="48,4 44,22 58,20" fill="#388E3C"/><polygon points="22,10 16,24 30,22" fill="#1B5E20"/><polygon points="58,10 50,22 64,24" fill="#2D5016"/><polygon points="24,30 40,28 40,48" fill="#FFCA28"/><polygon points="40,28 56,30 40,48" fill="#FFD54F"/><polygon points="24,30 40,48 20,52" fill="#F5C518"/><polygon points="56,30 60,52 40,48" fill="#FFC107"/><polygon points="20,52 40,48 38,72" fill="#F5C518"/><polygon points="40,48 60,52 42,72" fill="#FFB300"/><polygon points="20,52 38,72 18,74" fill="#E8B40E"/><polygon points="60,52 62,74 42,72" fill="#F5A623"/><polygon points="18,74 38,72 34,94" fill="#E8B40E"/><polygon points="42,72 62,74 46,94" fill="#D4A00A"/><polygon points="38,72 42,72 40,94" fill="#FFCA28"/><polygon points="34,94 40,94 40,108 30,102" fill="#C89508"/><polygon points="40,94 46,94 50,102 40,108" fill="#B8860B"/><polygon points="18,74 34,94 30,102 22,90" fill="#D4A00A"/><polygon points="62,74 50,102 58,90 46,94" fill="#C89508"/></svg>`,
+    timeline: `<svg viewBox="0 0 80 120"><polygon points="40,0 32,22 48,22" fill="#2D5016"/><polygon points="32,4 22,20 36,22" fill="#4A7C23"/><polygon points="48,4 44,22 58,20" fill="#388E3C"/><polygon points="24,30 40,28 40,48" fill="#FFCA28"/><polygon points="40,28 56,30 40,48" fill="#FFD54F"/><polygon points="20,52 40,48 38,72" fill="#F5C518"/><polygon points="40,48 60,52 42,72" fill="#FFB300"/><polygon points="18,74 38,72 34,94" fill="#E8B40E"/><polygon points="42,72 62,74 46,94" fill="#D4A00A"/><polygon points="34,94 40,94 40,108 30,102" fill="#C89508"/><polygon points="40,94 46,94 50,102 40,108" fill="#B8860B"/></svg>`,
+    stamp: `<svg viewBox="0 0 80 120" style="width:2rem;height:3rem"><polygon points="40,0 32,22 48,22" fill="#2D5016"/><polygon points="32,4 22,20 36,22" fill="#4A7C23"/><polygon points="48,4 44,22 58,20" fill="#388E3C"/><polygon points="24,30 40,28 40,48" fill="#FFCA28"/><polygon points="40,28 56,30 40,48" fill="#FFD54F"/><polygon points="20,52 40,48 38,72" fill="#F5C518"/><polygon points="40,48 60,52 42,72" fill="#FFB300"/><polygon points="34,94 40,108 46,94" fill="#C89508"/></svg>`
+  }
+};
+
+let currentMascot = localStorage.getItem('pineapple-mascot') || 'classic-pixel';
+
+function changeMascot(id) {
+  currentMascot = id;
+  localStorage.setItem('pineapple-mascot', id);
+  updateAllMascots();
+}
+
+function updateAllMascots() {
+  const m = MASCOTS[currentMascot];
+  // Hero
+  document.getElementById('hero-pineapple').innerHTML = m.hero;
+  // Picker button
+  document.getElementById('btn-preview').innerHTML = m.stamp;
+  document.getElementById('btn-name').textContent = m.name;
+  // Timeline traveler
+  updateTimelinePineapple();
+  // Stamp icons in era sections
+  document.querySelectorAll('.stamp-icon').forEach(el => { el.innerHTML = m.stamp; });
+  // Status badges
+  document.querySelectorAll('.status-mascot').forEach(el => { el.innerHTML = m.stamp; });
+}
+
+function togglePicker() {
+  document.getElementById('mascot-picker').classList.toggle('open');
+}
+
+function initMascotPicker() {
+  const dropdown = document.getElementById('mascot-dropdown');
+  dropdown.innerHTML = Object.entries(MASCOTS).map(([id, m]) =>
+    `<button class="mascot-option${id === currentMascot ? ' selected' : ''}" data-id="${id}" onclick="selectMascot('${id}')">
+      <div class="opt-preview">${m.stamp}</div>
+      <div class="opt-name">${m.name}</div>
+    </button>`
+  ).join('');
+  updateAllMascots();
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    const picker = document.getElementById('mascot-picker');
+    if (!picker.contains(e.target)) picker.classList.remove('open');
+  });
+}
+
+function selectMascot(id) {
+  changeMascot(id);
+  document.getElementById('btn-name').textContent = MASCOTS[id].name;
+  document.getElementById('btn-preview').innerHTML = MASCOTS[id].stamp;
+  // Update selected state
+  document.querySelectorAll('.mascot-option').forEach(opt => {
+    opt.classList.toggle('selected', opt.dataset.id === id);
+  });
+  document.getElementById('mascot-picker').classList.remove('open');
+}
+
+const ERAS = [
+  {
+    id: 'origins',
+    year: '1200 BC',
+    title: 'Wild Origins',
+    location: 'Paraguay & Southern Brazil',
+    stampColor: 'green',
+    narrative: `Long before Europeans had any idea it existed, the pineapple grew wild in the river valleys between Paraguay and southern Brazil. The Guarani people cultivated it for centuries, calling it "ananas" — the excellent fruit. It was food, medicine, and winemaking ingredient all at once. The pineapple's journey as a purely South American treasure would last thousands of years.`,
+    status: 'A humble jungle fruit',
+    regions: ['south-america']
+  },
+  {
+    id: 'contact',
+    year: '1493',
+    title: 'European Contact',
+    location: 'Guadeloupe',
+    stampColor: '',
+    narrative: `On his second voyage to the Americas, Christopher Columbus landed on the island of Guadeloupe and encountered the pineapple for the first time. He brought it back to Spain, where the court went absolutely wild for it. The problem? Nobody in Europe could figure out how to grow a tropical fruit in a place where it rains sideways and freezes. The pineapple had just become the most desired — and most impossible — fruit in the world.`,
+    status: 'Exotic & unobtainable',
+    regions: ['caribbean', 'europe']
+  },
+  {
+    id: 'luxury',
+    year: '1600s',
+    title: 'The Impossible Luxury',
+    location: 'England & Netherlands',
+    stampColor: 'blue',
+    narrative: `European aristocrats became obsessed. Dutch and English gardeners built elaborate heated greenhouses called "pineries" for the sole purpose of growing a single pineapple. It could take 2-3 years to produce one fruit. A single pineapple cost the equivalent of $8,000 in today's money. Couldn't afford one? You could rent a pineapple for the evening to use as a dinner party centerpiece. It would sit there, being admired, then get returned the next morning.`,
+    status: 'Worth more than gold',
+    regions: ['europe']
+  },
+  {
+    id: 'architecture',
+    year: '1700s',
+    title: 'Architecture & Status',
+    location: 'Europe & Colonial America',
+    stampColor: '',
+    narrative: `The pineapple had transcended fruit. It became the ultimate symbol of wealth, hospitality, and taste. Stone pineapples appeared on gateposts, above doorways, and atop grand buildings across Europe and the American colonies. In Scotland, the Earl of Dunmore built an entire garden folly shaped like a 37-foot pineapple. In America, a pineapple on your porch told visitors: "Welcome, and also I am very wealthy."`,
+    status: 'Architectural icon',
+    regions: ['europe', 'north-america']
+  },
+  {
+    id: 'cultivation',
+    year: '1813',
+    title: 'Cracking Cultivation',
+    location: 'Azores & European Greenhouses',
+    stampColor: 'green',
+    narrative: `After three centuries of mostly failing, European horticulturists finally cracked reliable pineapple cultivation. The Azores islands became a major growing region, and greenhouse techniques improved enough that pineapples became slightly — only slightly — less absurd to obtain. The fruit was still expensive, but it was no longer quite so mythical. The age of the pineapple as a rich person's flex was beginning to fade.`,
+    status: 'Slightly less absurd',
+    regions: ['europe', 'atlantic']
+  },
+  {
+    id: 'dole',
+    year: '1901',
+    title: 'The Dole Era',
+    location: 'Hawaii',
+    stampColor: 'blue',
+    narrative: `James Dole arrived in Hawaii with a simple idea: grow pineapples at industrial scale and can them. The Hawaiian Pineapple Company transformed the fruit from a luxury item into a pantry staple. Canning technology meant pineapple could travel the world without rotting. Within decades, canned pineapple rings became a fixture in kitchens everywhere. The fruit that was once rented by the evening was now available for pennies.`,
+    status: 'Canned & democratized',
+    regions: ['hawaii']
+  },
+  {
+    id: 'peak',
+    year: '1960s–80s',
+    title: 'Peak Pineapple',
+    location: 'Hawaii to the Global South',
+    stampColor: '',
+    narrative: `Hawaii produced 80% of the world's pineapple supply. Dole and Del Monte plantations covered the islands. But rising labor costs and land prices made Hawaiian pineapple increasingly expensive to produce. One by one, the big companies moved operations to the Philippines, Thailand, and Costa Rica. Hawaii's pineapple era slowly wound down, and the fruit became a truly global commodity grown across the tropics.`,
+    status: 'Going global',
+    regions: ['hawaii', 'southeast-asia', 'central-america']
+  },
+  {
+    id: 'modern',
+    year: '2000s–Now',
+    title: 'Cultural Icon',
+    location: 'Everywhere',
+    stampColor: 'green',
+    narrative: `The pineapple has completed its journey from sacred jungle fruit to $3 supermarket staple — and somehow become a cultural phenomenon again. The great pineapple-on-pizza debate rages on. Pineapple prints cover everything from shirts to phone cases. There's a pineapple emoji. It appeared in SpongeBob's address. The fruit that once symbolized impossible wealth now symbolizes... vibes. And it's still delicious.`,
+    status: 'Vibes & pizza wars',
+    regions: ['south-america', 'north-america', 'europe', 'southeast-asia', 'central-america', 'hawaii', 'africa']
+  }
+];
+
+// Simple world map SVG paths (simplified continents)
+// ── Hex + Pixel Pins map ──
+const HEX_REGIONS = {
+  'north-america': [[2,1],[3,1],[4,1],[5,1],[6,1],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[2,3],[3,3],[4,3],[5,3],[6,3],[3,4],[4,4],[5,4]],
+  'central-america': [[4,5],[5,5],[5,6]],
+  'caribbean': [[6,4],[7,4]],
+  'south-america': [[5,6],[6,6],[5,7],[6,7],[7,7],[5,8],[6,8],[7,8],[6,9],[7,9],[6,10],[7,10],[7,11]],
+  'europe': [[13,1],[14,1],[15,1],[13,2],[14,2],[15,2],[16,2],[13,3],[14,3],[15,3]],
+  'africa': [[13,4],[14,4],[15,4],[13,5],[14,5],[15,5],[16,5],[13,6],[14,6],[15,6],[16,6],[14,7],[15,7],[16,7],[14,8],[15,8]],
+  'atlantic': [[10,3],[10,4]],
+  'southeast-asia': [[20,3],[21,3],[22,3],[20,4],[21,4],[22,4],[23,4],[21,5],[22,5]],
+  'hawaii': [[1,4],[1,5]]
+};
+
+const HEX_SIZE = 4;
+
+function hexPoly(col, row) {
+  const s = HEX_SIZE;
+  const xOff = row % 2 === 0 ? 0 : s * 0.866;
+  const cx = col * s * 1.732 + xOff + s;
+  const cy = row * s * 1.5 + s;
+  let pts = '';
+  for (let i = 0; i < 6; i++) {
+    const angle = Math.PI / 180 * (60 * i - 30);
+    pts += `${cx + s * Math.cos(angle)},${cy + s * Math.sin(angle)} `;
+  }
+  return pts.trim();
+}
+
+function hexCenter(col, row) {
+  const s = HEX_SIZE;
+  const xOff = row % 2 === 0 ? 0 : s * 0.866;
+  return [col * s * 1.732 + xOff + s, row * s * 1.5 + s];
+}
+
+function createMiniMap(highlightRegions) {
+  let svg = '';
+
+  // Draw hex tiles
+  Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+    const hi = highlightRegions.includes(id);
+    cells.forEach(([c, r]) => {
+      svg += `<polygon points="${hexPoly(c,r)}" fill="${hi ? 'rgba(245,197,24,0.3)' : '#E8E0D0'}" stroke="${hi ? '#D4A00A' : '#DDD5C4'}" stroke-width="0.4"/>`;
+    });
+  });
+
+  // Collect pin positions for highlighted regions
+  const pinCoords = [];
+  highlightRegions.filter(r => HEX_REGIONS[r]).forEach(id => {
+    const cells = HEX_REGIONS[id];
+    const mid = cells[Math.floor(cells.length / 2)];
+    const [cx, cy] = hexCenter(mid[0], mid[1]);
+    pinCoords.push([cx, cy]);
+  });
+
+  // Draw route lines
+  if (pinCoords.length > 1) {
+    for (let i = 0; i < pinCoords.length - 1; i++) {
+      svg += `<line x1="${pinCoords[i][0]}" y1="${pinCoords[i][1]}" x2="${pinCoords[i+1][0]}" y2="${pinCoords[i+1][1]}" stroke="#C0392B" stroke-width="0.6" stroke-dasharray="3,2" opacity="0.4"/>`;
+    }
+  }
+
+  // Draw diamond pins
+  pinCoords.forEach(([x, y]) => {
+    svg += `<polygon points="${x},${y-5} ${x+3.5},${y} ${x},${y+5} ${x-3.5},${y}" fill="#C0392B" stroke="#fff" stroke-width="0.6"/>`;
+    svg += `<rect x="${x-0.8}" y="${y-0.8}" width="1.6" height="1.6" fill="#fff"/>`;
+  });
+
+  return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+}
+
+// ── Timeline: winding path with stops ──
+
+const PATH_D = 'M 50,120 C 130,95 170,145 250,120 S 370,95 450,120 S 570,145 650,120 S 770,95 850,120';
+
+function getPathPoints(pathEl, count) {
+  const len = pathEl.getTotalLength();
+  return Array.from({ length: count }, (_, i) => {
+    const pt = pathEl.getPointAtLength((i / (count - 1)) * len);
+    return { x: pt.x, y: pt.y, lenAt: (i / (count - 1)) * len };
+  });
+}
+
+let pathEl, pathProgress, pathLen, stopPoints, pineappleEl, tooltipEl, activeIndex = 0;
+
+function renderTimeline() {
+  const svg = document.getElementById('timeline-svg');
+  svg.innerHTML = `
+    <path class="timeline-path-bg" d="${PATH_D}" />
+    <path class="timeline-path-progress" id="path-progress" d="${PATH_D}" />
+    <path id="path-measure" d="${PATH_D}" fill="none" stroke="none" />
+    <g id="stops-group"></g>
+    <g class="timeline-pineapple" id="timeline-pineapple"></g>
+    <g class="timeline-tooltip" id="timeline-tooltip">
+      <rect x="0" y="0" width="340" height="100" />
+      <text class="tt-title" x="65" y="14" text-anchor="middle"></text>
+      <text class="tt-year" x="65" y="25" text-anchor="middle"></text>
+      <text class="tt-location" x="65" y="35" text-anchor="middle"></text>
+    </g>
+  `;
+
+  pathEl = document.getElementById('path-measure');
+  pathProgress = document.getElementById('path-progress');
+  pathLen = pathEl.getTotalLength();
+  pineappleEl = document.getElementById('timeline-pineapple');
+  tooltipEl = document.getElementById('timeline-tooltip');
+
+  // Set up progress path (fully dashed, we reveal by offset)
+  pathProgress.style.strokeDasharray = pathLen;
+  pathProgress.style.strokeDashoffset = pathLen;
+
+  stopPoints = getPathPoints(pathEl, ERAS.length);
+
+  const stopsGroup = document.getElementById('stops-group');
+  stopsGroup.innerHTML = stopPoints.map((pt, i) => `
+    <g class="timeline-stop${i === 0 ? ' active' : ''}" data-index="${i}"
+       onmouseenter="showTooltip(${i})" onmouseleave="hideTooltip()"
+       onclick="scrollToEra(${i})">
+      <circle cx="${pt.x}" cy="${pt.y}" r="8" />
+      <text x="${pt.x}" y="${pt.y + 32}">${ERAS[i].year}</text>
+    </g>
+  `).join('');
+
+  movePineapple(0);
+}
+
+function updateTimelinePineapple() {
+  if (!pineappleEl || !stopPoints) return;
+  const m = MASCOTS[currentMascot];
+  // Parse the timeline SVG to get its viewBox for sizing
+  const tmp = document.createElement('div');
+  tmp.innerHTML = m.timeline;
+  const innerSvg = tmp.querySelector('svg');
+  const vb = innerSvg ? innerSvg.getAttribute('viewBox').split(' ') : [0,0,16,22];
+  const aspect = parseFloat(vb[2]) / parseFloat(vb[3]);
+  const h = 44; // height in SVG units
+  const w = h * aspect;
+  // Set the inner content as a foreignObject or nested SVG
+  const pt = stopPoints[activeIndex];
+  const x = pt.x - w/2;
+  const y = pt.y - h - 20;
+  pineappleEl.innerHTML = `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb.join(' ')}">${innerSvg ? innerSvg.innerHTML : ''}</svg>`;
+}
+
+function movePineapple(index) {
+  activeIndex = index;
+  const pt = stopPoints[index];
+
+  updateTimelinePineapple();
+
+  // Update progress path
+  const progressTo = pt.lenAt;
+  pathProgress.style.strokeDashoffset = pathLen - progressTo;
+
+  // Update stop states
+  document.querySelectorAll('.timeline-stop').forEach((stop, i) => {
+    stop.classList.toggle('active', i === index);
+    stop.classList.toggle('visited', i <= index);
+  });
+}
+
+function showTooltip(index) {
+  const era = ERAS[index];
+  const pt = stopPoints[index];
+
+  const title = tooltipEl.querySelector('.tt-title');
+  const year = tooltipEl.querySelector('.tt-year');
+  const location = tooltipEl.querySelector('.tt-location');
+
+  title.textContent = era.title;
+  year.textContent = era.year;
+  location.textContent = era.location;
+
+  // Position tooltip above the stop point
+  let tx = pt.x - 170;
+  if (tx < 5) tx = 5;
+  if (tx + 340 > 895) tx = 895 - 340;
+  const ty = pt.y - 115;
+
+  tooltipEl.querySelector('rect').setAttribute('x', tx);
+  tooltipEl.querySelector('rect').setAttribute('y', ty);
+  title.setAttribute('x', tx + 170);
+  title.setAttribute('y', ty + 30);
+  year.setAttribute('x', tx + 170);
+  year.setAttribute('y', ty + 58);
+  location.setAttribute('x', tx + 170);
+  location.setAttribute('y', ty + 82);
+
+  tooltipEl.classList.add('show');
+}
+
+function hideTooltip() {
+  tooltipEl.classList.remove('show');
+}
+
+function renderEras() {
+  const main = document.getElementById('eras');
+  main.innerHTML = ERAS.map((era, i) => `
+    <section class="era-section" id="era-${era.id}" data-index="${i}">
+      <div class="era-content">
+        <div class="era-text">
+          <span class="era-date">${era.year}</span>
+          <h2 class="era-title">${era.title}</h2>
+          <p class="era-narrative">${era.narrative}</p>
+          <div class="pineapple-status"><span class="status-mascot"></span> ${era.status}</div>
+        </div>
+        <div class="era-visual">
+          <div class="stamp ${era.stampColor}">
+            <span class="stamp-location">${era.location}</span>
+            <span class="stamp-icon"></span>
+            <span class="stamp-year">${era.year}</span>
+          </div>
+          <div class="mini-map">${createMiniMap(era.regions)}</div>
+        </div>
+      </div>
+    </section>
+  `).join('');
+}
+
+function scrollToEra(index) {
+  const section = document.querySelectorAll('.era-section')[index];
+  if (section) section.scrollIntoView({ behavior: 'smooth' });
+}
+
+function setupObservers() {
+  const timeline = document.getElementById('timeline');
+  const hero = document.querySelector('.hero');
+  const sections = document.querySelectorAll('.era-section');
+  const contents = document.querySelectorAll('.era-content');
+
+  // Show/hide timeline after hero
+  const heroObserver = new IntersectionObserver(([entry]) => {
+    timeline.classList.toggle('visible', !entry.isIntersecting);
+  }, { threshold: 0.1 });
+  heroObserver.observe(hero);
+
+  // Track active era — move pineapple along path
+  const eraObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const index = parseInt(entry.target.dataset.index);
+        movePineapple(index);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => eraObserver.observe(s));
+
+  // Fade in era content
+  const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in-view');
+    });
+  }, { threshold: 0.15 });
+
+  contents.forEach(c => fadeObserver.observe(c));
+}
+
+// Init
+renderTimeline();
+renderEras();
+initMascotPicker();
+setupObservers();
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pineapple Mascot Styles</title>
+<style>
+  :root {
+    --gold: #F5C518;
+    --gold-light: #FDE68A;
+    --green: #2D5016;
+    --green-light: #4A7C23;
+    --cream: #FFF8E7;
+    --brown: #5C3D1A;
+    --text: #2C1810;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--cream);
+    color: var(--text);
+    padding: 2rem;
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--brown);
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--green);
+    margin-bottom: 2.5rem;
+    font-size: 1rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .card h2 {
+    color: var(--brown);
+    font-size: 1.2rem;
+  }
+
+  .card p {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .preview {
+    width: 140px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .preview svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .preview-sm {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--brown);
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    width: 100%;
+  }
+
+  .preview-sm span {
+    color: var(--gold-light);
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+  }
+
+  .preview-sm svg {
+    width: 36px;
+    height: 46px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--gold-light);
+    color: var(--brown);
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<h1>Pineapple Mascot Styles</h1>
+<p class="subtitle">Pick your favorite traveling companion</p>
+
+<div class="grid">
+
+  <!-- 1. Emoji -->
+  <div class="card">
+    <span class="tag">Current</span>
+    <div class="preview" style="font-size: 6rem; line-height: 1;">🍍</div>
+    <h2>Emoji</h2>
+    <p>The default platform emoji. Universal but generic — looks different on every OS.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <span style="font-size: 1.5rem;">🍍</span>
+      <span>1493</span>
+    </div>
+  </div>
+
+  <!-- 2. Pixel Art -->
+  <div class="card">
+    <span class="tag">Retro</span>
+    <div class="preview">
+      <svg viewBox="0 0 16 22" shape-rendering="crispEdges">
+        <!-- Crown -->
+        <rect x="7" y="0" width="2" height="2" fill="#2D5016"/>
+        <rect x="5" y="1" width="2" height="2" fill="#4A7C23"/>
+        <rect x="9" y="1" width="2" height="2" fill="#4A7C23"/>
+        <rect x="3" y="2" width="2" height="3" fill="#2D5016"/>
+        <rect x="11" y="2" width="2" height="3" fill="#2D5016"/>
+        <rect x="5" y="3" width="2" height="2" fill="#4A7C23"/>
+        <rect x="9" y="3" width="2" height="2" fill="#4A7C23"/>
+        <rect x="7" y="2" width="2" height="3" fill="#3A6B1E"/>
+        <rect x="4" y="5" width="2" height="2" fill="#4A7C23"/>
+        <rect x="10" y="5" width="2" height="2" fill="#4A7C23"/>
+        <!-- Body -->
+        <rect x="4" y="7" width="8" height="2" fill="#F5C518"/>
+        <rect x="3" y="9" width="10" height="2" fill="#E8B40E"/>
+        <rect x="3" y="11" width="10" height="2" fill="#F5C518"/>
+        <rect x="3" y="13" width="10" height="2" fill="#D4A00A"/>
+        <rect x="3" y="15" width="10" height="2" fill="#F5C518"/>
+        <rect x="4" y="17" width="8" height="2" fill="#E8B40E"/>
+        <rect x="5" y="19" width="6" height="2" fill="#D4A00A"/>
+        <!-- Diamond pattern -->
+        <rect x="5" y="8" width="1" height="1" fill="#D4A00A"/>
+        <rect x="8" y="8" width="1" height="1" fill="#D4A00A"/>
+        <rect x="11" y="8" width="1" height="1" fill="#D4A00A"/>
+        <rect x="4" y="10" width="1" height="1" fill="#C89508"/>
+        <rect x="7" y="10" width="1" height="1" fill="#C89508"/>
+        <rect x="10" y="10" width="1" height="1" fill="#C89508"/>
+        <rect x="5" y="12" width="1" height="1" fill="#D4A00A"/>
+        <rect x="8" y="12" width="1" height="1" fill="#D4A00A"/>
+        <rect x="11" y="12" width="1" height="1" fill="#D4A00A"/>
+        <rect x="4" y="14" width="1" height="1" fill="#C89508"/>
+        <rect x="7" y="14" width="1" height="1" fill="#C89508"/>
+        <rect x="10" y="14" width="1" height="1" fill="#C89508"/>
+        <rect x="5" y="16" width="1" height="1" fill="#D4A00A"/>
+        <rect x="8" y="16" width="1" height="1" fill="#D4A00A"/>
+        <rect x="6" y="18" width="1" height="1" fill="#C89508"/>
+        <rect x="9" y="18" width="1" height="1" fill="#C89508"/>
+      </svg>
+    </div>
+    <h2>Pixel Art</h2>
+    <p>Chunky 8-bit retro vibes. Fun and playful — great for a hackathon.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <svg viewBox="0 0 16 22" shape-rendering="crispEdges">
+        <rect x="7" y="0" width="2" height="2" fill="#2D5016"/><rect x="5" y="1" width="2" height="2" fill="#4A7C23"/><rect x="9" y="1" width="2" height="2" fill="#4A7C23"/><rect x="3" y="2" width="2" height="3" fill="#2D5016"/><rect x="11" y="2" width="2" height="3" fill="#2D5016"/><rect x="5" y="3" width="2" height="2" fill="#4A7C23"/><rect x="9" y="3" width="2" height="2" fill="#4A7C23"/><rect x="7" y="2" width="2" height="3" fill="#3A6B1E"/><rect x="4" y="5" width="2" height="2" fill="#4A7C23"/><rect x="10" y="5" width="2" height="2" fill="#4A7C23"/><rect x="4" y="7" width="8" height="2" fill="#F5C518"/><rect x="3" y="9" width="10" height="2" fill="#E8B40E"/><rect x="3" y="11" width="10" height="2" fill="#F5C518"/><rect x="3" y="13" width="10" height="2" fill="#D4A00A"/><rect x="3" y="15" width="10" height="2" fill="#F5C518"/><rect x="4" y="17" width="8" height="2" fill="#E8B40E"/><rect x="5" y="19" width="6" height="2" fill="#D4A00A"/>
+      </svg>
+      <span>1493</span>
+    </div>
+  </div>
+
+  <!-- 3. Kawaii -->
+  <div class="card">
+    <span class="tag">Cute</span>
+    <div class="preview">
+      <svg viewBox="0 0 80 120">
+        <!-- Crown leaves -->
+        <ellipse cx="40" cy="18" rx="5" ry="18" fill="#2D5016" transform="rotate(0 40 18)"/>
+        <ellipse cx="40" cy="20" rx="5" ry="16" fill="#4A7C23" transform="rotate(-20 40 20)"/>
+        <ellipse cx="40" cy="20" rx="5" ry="16" fill="#4A7C23" transform="rotate(20 40 20)"/>
+        <ellipse cx="40" cy="22" rx="5" ry="14" fill="#3A6B1E" transform="rotate(-40 40 22)"/>
+        <ellipse cx="40" cy="22" rx="5" ry="14" fill="#3A6B1E" transform="rotate(40 40 22)"/>
+        <ellipse cx="40" cy="24" rx="4" ry="12" fill="#2D5016" transform="rotate(-55 40 24)"/>
+        <ellipse cx="40" cy="24" rx="4" ry="12" fill="#2D5016" transform="rotate(55 40 24)"/>
+        <!-- Body -->
+        <ellipse cx="40" cy="78" rx="26" ry="36" fill="#F5C518"/>
+        <ellipse cx="40" cy="78" rx="22" ry="32" fill="#E8B40E" opacity="0.3"/>
+        <!-- Scale pattern -->
+        <path d="M28,60 Q34,55 40,60 Q46,55 52,60" stroke="#D4A00A" stroke-width="1.5" fill="none"/>
+        <path d="M24,70 Q32,65 40,70 Q48,65 56,70" stroke="#D4A00A" stroke-width="1.5" fill="none"/>
+        <path d="M24,80 Q32,75 40,80 Q48,75 56,80" stroke="#D4A00A" stroke-width="1.5" fill="none"/>
+        <path d="M28,90 Q34,85 40,90 Q46,85 52,90" stroke="#D4A00A" stroke-width="1.5" fill="none"/>
+        <!-- Eyes -->
+        <ellipse cx="33" cy="74" rx="3.5" ry="4" fill="#2C1810"/>
+        <ellipse cx="47" cy="74" rx="3.5" ry="4" fill="#2C1810"/>
+        <ellipse cx="34" cy="72.5" rx="1.5" ry="1.5" fill="#fff"/>
+        <ellipse cx="48" cy="72.5" rx="1.5" ry="1.5" fill="#fff"/>
+        <!-- Blush -->
+        <ellipse cx="26" cy="80" rx="4" ry="2.5" fill="#F0A0A0" opacity="0.5"/>
+        <ellipse cx="54" cy="80" rx="4" ry="2.5" fill="#F0A0A0" opacity="0.5"/>
+        <!-- Smile -->
+        <path d="M35,82 Q40,88 45,82" stroke="#2C1810" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Kawaii</h2>
+    <p>Adorable face with blush and a smile. Instantly likeable and very shareable.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <svg viewBox="0 0 80 120">
+        <ellipse cx="40" cy="18" rx="5" ry="18" fill="#2D5016"/><ellipse cx="40" cy="20" rx="5" ry="16" fill="#4A7C23" transform="rotate(-20 40 20)"/><ellipse cx="40" cy="20" rx="5" ry="16" fill="#4A7C23" transform="rotate(20 40 20)"/><ellipse cx="40" cy="22" rx="5" ry="14" fill="#3A6B1E" transform="rotate(-40 40 22)"/><ellipse cx="40" cy="22" rx="5" ry="14" fill="#3A6B1E" transform="rotate(40 40 22)"/><ellipse cx="40" cy="78" rx="26" ry="36" fill="#F5C518"/><path d="M24,70 Q32,65 40,70 Q48,65 56,70" stroke="#D4A00A" stroke-width="1.5" fill="none"/><path d="M24,80 Q32,75 40,80 Q48,75 56,80" stroke="#D4A00A" stroke-width="1.5" fill="none"/><ellipse cx="33" cy="74" rx="3.5" ry="4" fill="#2C1810"/><ellipse cx="47" cy="74" rx="3.5" ry="4" fill="#2C1810"/><ellipse cx="34" cy="72.5" rx="1.5" ry="1.5" fill="#fff"/><ellipse cx="48" cy="72.5" rx="1.5" ry="1.5" fill="#fff"/><ellipse cx="26" cy="80" rx="4" ry="2.5" fill="#F0A0A0" opacity="0.5"/><ellipse cx="54" cy="80" rx="4" ry="2.5" fill="#F0A0A0" opacity="0.5"/><path d="M35,82 Q40,88 45,82" stroke="#2C1810" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>1493</span>
+    </div>
+  </div>
+
+  <!-- 4. Vintage Botanical -->
+  <div class="card">
+    <span class="tag">Historical</span>
+    <div class="preview">
+      <svg viewBox="0 0 80 120">
+        <!-- Crown - fine line art -->
+        <path d="M40,2 Q42,15 40,28" stroke="#2D5016" stroke-width="1" fill="none"/>
+        <path d="M40,8 Q32,2 28,12 Q30,20 36,26" stroke="#2D5016" stroke-width="0.8" fill="none"/>
+        <path d="M40,8 Q48,2 52,12 Q50,20 44,26" stroke="#2D5016" stroke-width="0.8" fill="none"/>
+        <path d="M38,12 Q26,6 22,18 Q26,28 34,30" stroke="#4A7C23" stroke-width="0.8" fill="none"/>
+        <path d="M42,12 Q54,6 58,18 Q54,28 46,30" stroke="#4A7C23" stroke-width="0.8" fill="none"/>
+        <path d="M36,18 Q22,14 20,24 Q24,32 34,34" stroke="#2D5016" stroke-width="0.6" fill="none"/>
+        <path d="M44,18 Q58,14 60,24 Q56,32 46,34" stroke="#2D5016" stroke-width="0.6" fill="none"/>
+        <!-- Leaf veins -->
+        <path d="M40,4 L40,26" stroke="#2D5016" stroke-width="0.3" fill="none"/>
+        <path d="M34,6 Q32,14 34,24" stroke="#2D5016" stroke-width="0.3" fill="none"/>
+        <path d="M46,6 Q48,14 46,24" stroke="#2D5016" stroke-width="0.3" fill="none"/>
+        <!-- Body outline -->
+        <path d="M30,36 Q22,50 20,68 Q22,90 32,104 Q38,110 40,112 Q42,110 48,104 Q58,90 60,68 Q58,50 50,36 Q45,32 40,32 Q35,32 30,36 Z" stroke="#5C3D1A" stroke-width="1" fill="none"/>
+        <!-- Cross-hatching / diamond pattern -->
+        <path d="M26,48 L54,48" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <path d="M22,58 L58,58" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <path d="M21,68 L59,68" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <path d="M22,78 L58,78" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <path d="M26,88 L54,88" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <path d="M32,96 L48,96" stroke="#8B6914" stroke-width="0.4" fill="none"/>
+        <!-- Diagonal lines for texture -->
+        <path d="M30,36 Q28,60 32,104" stroke="#8B6914" stroke-width="0.3" fill="none"/>
+        <path d="M35,34 Q30,60 35,108" stroke="#8B6914" stroke-width="0.3" fill="none"/>
+        <path d="M45,34 Q50,60 45,108" stroke="#8B6914" stroke-width="0.3" fill="none"/>
+        <path d="M50,36 Q52,60 48,104" stroke="#8B6914" stroke-width="0.3" fill="none"/>
+        <!-- Stipple dots for shading -->
+        <circle cx="28" cy="55" r="0.5" fill="#8B6914"/><circle cx="32" cy="52" r="0.5" fill="#8B6914"/>
+        <circle cx="48" cy="55" r="0.5" fill="#8B6914"/><circle cx="52" cy="52" r="0.5" fill="#8B6914"/>
+        <circle cx="26" cy="65" r="0.5" fill="#8B6914"/><circle cx="54" cy="65" r="0.5" fill="#8B6914"/>
+        <circle cx="25" cy="75" r="0.5" fill="#8B6914"/><circle cx="55" cy="75" r="0.5" fill="#8B6914"/>
+        <circle cx="28" cy="85" r="0.5" fill="#8B6914"/><circle cx="52" cy="85" r="0.5" fill="#8B6914"/>
+      </svg>
+    </div>
+    <h2>Vintage Botanical</h2>
+    <p>Fine line art with cross-hatching, like an 18th century botanical plate. Perfect for the historical theme.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <svg viewBox="0 0 80 120">
+        <path d="M40,2 Q42,15 40,28" stroke="#F5C518" stroke-width="1" fill="none"/><path d="M40,8 Q32,2 28,12 Q30,20 36,26" stroke="#FDE68A" stroke-width="0.8" fill="none"/><path d="M40,8 Q48,2 52,12 Q50,20 44,26" stroke="#FDE68A" stroke-width="0.8" fill="none"/><path d="M38,12 Q26,6 22,18 Q26,28 34,30" stroke="#F5C518" stroke-width="0.8" fill="none"/><path d="M42,12 Q54,6 58,18 Q54,28 46,30" stroke="#F5C518" stroke-width="0.8" fill="none"/><path d="M30,36 Q22,50 20,68 Q22,90 32,104 Q38,110 40,112 Q42,110 48,104 Q58,90 60,68 Q58,50 50,36 Q45,32 40,32 Q35,32 30,36 Z" stroke="#FDE68A" stroke-width="1" fill="none"/><path d="M22,58 L58,58" stroke="#F5C518" stroke-width="0.4" fill="none"/><path d="M21,68 L59,68" stroke="#F5C518" stroke-width="0.4" fill="none"/><path d="M22,78 L58,78" stroke="#F5C518" stroke-width="0.4" fill="none"/><path d="M35,34 Q30,60 35,108" stroke="#F5C518" stroke-width="0.3" fill="none"/><path d="M45,34 Q50,60 45,108" stroke="#F5C518" stroke-width="0.3" fill="none"/>
+      </svg>
+      <span>1493</span>
+    </div>
+  </div>
+
+  <!-- 5. Passport Stamp -->
+  <div class="card">
+    <span class="tag">Thematic</span>
+    <div class="preview">
+      <svg viewBox="0 0 80 120">
+        <!-- Rough stamped body -->
+        <path d="M30,38 Q23,50 21,68 Q23,88 32,102 Q38,108 40,110 Q42,108 48,102 Q57,88 59,68 Q57,50 50,38 Q45,34 40,34 Q35,34 30,38 Z" fill="#C0392B" opacity="0.15"/>
+        <path d="M30,38 Q23,50 21,68 Q23,88 32,102 Q38,108 40,110 Q42,108 48,102 Q57,88 59,68 Q57,50 50,38 Q45,34 40,34 Q35,34 30,38 Z" stroke="#C0392B" stroke-width="2" fill="none" stroke-dasharray="3,1" opacity="0.8"/>
+        <!-- Crown stamp -->
+        <path d="M40,6 L38,20 Q34,8 28,16 L32,26 Q28,18 22,22 L30,32" stroke="#C0392B" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+        <path d="M40,6 L42,20 Q46,8 52,16 L48,26 Q52,18 58,22 L50,32" stroke="#C0392B" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+        <!-- Diamond pattern stamped -->
+        <path d="M32,50 L40,44 L48,50 L40,56 Z" stroke="#C0392B" stroke-width="1" fill="none" opacity="0.6"/>
+        <path d="M28,64 L36,58 L44,64 L36,70 Z" stroke="#C0392B" stroke-width="1" fill="none" opacity="0.5"/>
+        <path d="M36,64 L44,58 L52,64 L44,70 Z" stroke="#C0392B" stroke-width="1" fill="none" opacity="0.5"/>
+        <path d="M32,78 L40,72 L48,78 L40,84 Z" stroke="#C0392B" stroke-width="1" fill="none" opacity="0.6"/>
+        <!-- Stamp text -->
+        <text x="40" y="98" text-anchor="middle" font-family="'Courier New', monospace" font-size="6" fill="#C0392B" font-weight="bold" opacity="0.7">ANANAS</text>
+      </svg>
+    </div>
+    <h2>Passport Stamp</h2>
+    <p>Inked stamp aesthetic with rough edges. Matches the passport stamps already in each era section.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <svg viewBox="0 0 80 120">
+        <path d="M30,38 Q23,50 21,68 Q23,88 32,102 Q38,108 40,110 Q42,108 48,102 Q57,88 59,68 Q57,50 50,38 Q45,34 40,34 Q35,34 30,38 Z" stroke="#F5C518" stroke-width="2" fill="none" stroke-dasharray="3,1" opacity="0.8"/><path d="M40,6 L38,20 Q34,8 28,16 L32,26" stroke="#FDE68A" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M40,6 L42,20 Q46,8 52,16 L48,26" stroke="#FDE68A" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M32,50 L40,44 L48,50 L40,56 Z" stroke="#F5C518" stroke-width="1" fill="none" opacity="0.6"/><path d="M32,78 L40,72 L48,78 L40,84 Z" stroke="#F5C518" stroke-width="1" fill="none" opacity="0.6"/>
+      </svg>
+      <span>1493</span>
+    </div>
+  </div>
+
+  <!-- 6. Geometric/Minimal -->
+  <div class="card">
+    <span class="tag">Modern</span>
+    <div class="preview">
+      <svg viewBox="0 0 80 120">
+        <!-- Crown - geometric triangles -->
+        <polygon points="40,0 36,20 44,20" fill="#2D5016"/>
+        <polygon points="32,6 26,22 38,22" fill="#4A7C23"/>
+        <polygon points="48,6 42,22 54,22" fill="#4A7C23"/>
+        <polygon points="24,12 20,26 32,24" fill="#3A6B1E"/>
+        <polygon points="56,12 48,24 60,26" fill="#3A6B1E"/>
+        <!-- Body - rounded rectangle with geometric diamond overlay -->
+        <rect x="18" y="32" width="44" height="68" rx="18" fill="#F5C518"/>
+        <!-- Diamond grid -->
+        <polygon points="40,38 48,46 40,54 32,46" fill="#E8B40E"/>
+        <polygon points="26,46 34,54 26,62 18,54" fill="#D4A00A" opacity="0.6"/>
+        <polygon points="54,46 62,54 54,62 46,54" fill="#D4A00A" opacity="0.6"/>
+        <polygon points="40,54 48,62 40,70 32,62" fill="#D4A00A"/>
+        <polygon points="26,62 34,70 26,78 18,70" fill="#E8B40E" opacity="0.6"/>
+        <polygon points="54,62 62,70 54,78 46,70" fill="#E8B40E" opacity="0.6"/>
+        <polygon points="40,70 48,78 40,86 32,78" fill="#E8B40E"/>
+        <polygon points="40,86 46,92 40,98 34,92" fill="#D4A00A"/>
+        <!-- Clip body -->
+        <rect x="0" y="0" width="80" height="32" fill="#FFF8E7"/>
+        <rect x="0" y="100" width="80" height="20" fill="#FFF8E7"/>
+        <rect x="0" y="32" width="18" height="68" fill="#FFF8E7"/>
+        <rect x="62" y="32" width="18" height="68" fill="#FFF8E7"/>
+        <!-- Rounded corners mask -->
+        <path d="M18,50 Q18,32 36,32 L18,32 Z" fill="#FFF8E7"/>
+        <path d="M62,50 Q62,32 44,32 L62,32 Z" fill="#FFF8E7"/>
+        <path d="M18,82 Q18,100 36,100 L18,100 Z" fill="#FFF8E7"/>
+        <path d="M62,82 Q62,100 44,100 L62,100 Z" fill="#FFF8E7"/>
+      </svg>
+    </div>
+    <h2>Geometric</h2>
+    <p>Clean triangles and diamond facets. Sharp, modern, and distinctive at any size.</p>
+    <div class="preview-sm">
+      <span>1200 BC</span>
+      <svg viewBox="0 0 80 120">
+        <polygon points="40,0 36,20 44,20" fill="#4A7C23"/><polygon points="32,6 26,22 38,22" fill="#4A7C23"/><polygon points="48,6 42,22 54,22" fill="#4A7C23"/><rect x="18" y="32" width="44" height="68" rx="18" fill="#F5C518"/><polygon points="40,38 48,46 40,54 32,46" fill="#E8B40E"/><polygon points="40,54 48,62 40,70 32,62" fill="#D4A00A"/><polygon points="40,70 48,78 40,86 32,78" fill="#E8B40E"/><polygon points="40,86 46,92 40,98 34,92" fill="#D4A00A"/>
+      </svg>
+      <span>1493</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

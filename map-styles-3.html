@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Styles — Pixel Outline & Hex Variations</title>
+<style>
+  :root {
+    --gold: #F5C518; --gold-light: #FDE68A; --green: #2D5016;
+    --cream: #FFF8E7; --brown: #5C3D1A; --text: #2C1810;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', serif; background: var(--cream); color: var(--text); padding: 2rem; }
+  h1 { text-align: center; color: var(--brown); margin-bottom: 0.25rem; font-size: 2rem; }
+  .subtitle { text-align: center; color: var(--green); margin-bottom: 1rem; font-size: 1rem; }
+  .controls { text-align: center; margin-bottom: 2rem; }
+  .controls label {
+    font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--brown);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem;
+  }
+  .controls select {
+    font-family: 'Georgia', serif; font-size: 0.9rem; color: var(--brown);
+    padding: 0.3rem 0.5rem; border: 1px solid rgba(92,61,26,0.3); border-radius: 6px; background: #fff;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+  }
+  .card {
+    background: #fff; border-radius: 16px; padding: 1.5rem; text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .card h2 { color: var(--brown); font-size: 1.1rem; margin-bottom: 0.25rem; }
+  .card p { color: #666; font-size: 0.8rem; line-height: 1.4; margin-bottom: 1rem; }
+  .map-preview { width: 100%; max-width: 340px; margin: 0 auto; }
+  .map-preview svg { width: 100%; height: auto; }
+  .tag {
+    display: inline-block; font-family: 'Courier New', monospace; font-size: 0.65rem;
+    font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 2rem;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+  }
+  .tag.outline { background: #E8D5FF; color: #5B21B6; }
+  .tag.hex { background: #D5F0FF; color: #0E4DA4; }
+  .tag.mix { background: #FFE4D5; color: #B44A0E; }
+</style>
+</head>
+<body>
+
+<h1>Pixel Outline & Hex Tile Variations</h1>
+<p class="subtitle">12 riffs on your two favorites</p>
+
+<div class="controls">
+  <label>Highlight:</label>
+  <select id="era-select" onchange="updateAll()">
+    <option value="south-america">Wild Origins (South America)</option>
+    <option value="caribbean,europe" selected>European Contact (Caribbean + Europe)</option>
+    <option value="europe">The Impossible Luxury (Europe)</option>
+    <option value="europe,north-america">Architecture & Status (Europe + Americas)</option>
+    <option value="hawaii">The Dole Era (Hawaii)</option>
+    <option value="hawaii,southeast-asia,central-america">Peak Pineapple (Global)</option>
+    <option value="south-america,north-america,europe,southeast-asia,central-america,hawaii,africa">Modern (Everywhere)</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+// ── Shared pixel data ──
+const PIXEL_FILLED = {
+  'north-america': [[3,1,8,1],[2,2,10,1],[1,3,12,1],[1,4,12,1],[1,5,11,1],[2,6,9,1],[3,7,7,1],[4,8,5,1],[5,9,3,1]],
+  'central-america': [[5,9,2,1],[5,10,2,1],[6,11,2,1],[6,12,1,1]],
+  'caribbean': [[7,7,3,1],[8,8,2,1]],
+  'south-america': [[6,12,4,1],[5,13,5,1],[5,14,6,1],[6,15,5,1],[6,16,5,1],[7,17,4,1],[7,18,3,1],[7,19,2,1],[7,20,2,1]],
+  'europe': [[15,1,4,1],[14,2,5,1],[14,3,6,1],[14,4,6,1],[15,5,4,1],[15,6,3,1]],
+  'africa': [[14,7,5,1],[14,8,6,1],[14,9,6,1],[14,10,6,1],[14,11,6,1],[14,12,6,1],[15,13,5,1],[15,14,4,1],[16,15,3,1],[16,16,2,1]],
+  'atlantic': [[11,5,2,1],[11,6,2,1]],
+  'southeast-asia': [[22,6,5,1],[22,7,6,1],[23,8,5,1],[23,9,4,1],[24,10,3,1]],
+  'hawaii': [[1,7,2,1],[1,8,2,1]]
+};
+
+const PIXEL_OUTLINE = {
+  'north-america': [[3,1,8,1],[2,2,1,1],[11,2,1,1],[1,3,1,1],[12,3,1,1],[1,4,1,1],[12,4,1,1],[1,5,1,1],[11,5,1,1],[2,6,1,1],[10,6,1,1],[3,7,1,1],[9,7,1,1],[4,8,1,1],[8,8,1,1],[5,9,1,1],[7,9,1,1]],
+  'central-america': [[5,9,2,1],[5,10,1,1],[6,10,1,1],[6,11,2,1],[6,12,1,1]],
+  'caribbean': [[7,7,3,1],[8,8,2,1]],
+  'south-america': [[6,12,4,1],[5,13,1,1],[9,13,1,1],[5,14,1,1],[10,14,1,1],[6,15,1,1],[10,15,1,1],[6,16,1,1],[10,16,1,1],[7,17,1,1],[10,17,1,1],[7,18,1,1],[9,18,1,1],[7,19,1,1],[8,19,1,1],[7,20,2,1]],
+  'europe': [[15,1,4,1],[14,2,1,1],[18,2,1,1],[14,3,1,1],[19,3,1,1],[14,4,1,1],[19,4,1,1],[15,5,1,1],[18,5,1,1],[15,6,1,1],[17,6,1,1]],
+  'africa': [[14,7,5,1],[14,8,1,1],[19,8,1,1],[14,9,1,1],[19,9,1,1],[14,10,1,1],[19,10,1,1],[14,11,1,1],[19,11,1,1],[14,12,1,1],[19,12,1,1],[15,13,1,1],[19,13,1,1],[15,14,1,1],[18,14,1,1],[16,15,1,1],[18,15,1,1],[16,16,2,1]],
+  'atlantic': [[11,5,2,1],[11,6,2,1]],
+  'southeast-asia': [[22,6,5,1],[22,7,1,1],[27,7,1,1],[23,8,1,1],[27,8,1,1],[23,9,1,1],[26,9,1,1],[24,10,3,1]],
+  'hawaii': [[1,7,2,1],[1,8,2,1]]
+};
+
+// ── Shared hex data ──
+const HEX_REGIONS = {
+  'north-america': [[2,1],[3,1],[4,1],[5,1],[6,1],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[2,3],[3,3],[4,3],[5,3],[6,3],[3,4],[4,4],[5,4]],
+  'central-america': [[4,5],[5,5],[5,6]],
+  'caribbean': [[6,4],[7,4]],
+  'south-america': [[5,6],[6,6],[5,7],[6,7],[7,7],[5,8],[6,8],[7,8],[6,9],[7,9],[6,10],[7,10],[7,11]],
+  'europe': [[13,1],[14,1],[15,1],[13,2],[14,2],[15,2],[16,2],[13,3],[14,3],[15,3]],
+  'africa': [[13,4],[14,4],[15,4],[13,5],[14,5],[15,5],[16,5],[13,6],[14,6],[15,6],[16,6],[14,7],[15,7],[16,7],[14,8],[15,8]],
+  'atlantic': [[10,3],[10,4]],
+  'southeast-asia': [[20,3],[21,3],[22,3],[20,4],[21,4],[22,4],[23,4],[21,5],[22,5]],
+  'hawaii': [[1,4],[1,5]]
+};
+
+const PINS = {
+  'north-america': [6,5], 'central-america': [5.5,11], 'caribbean': [8,7.5],
+  'south-america': [7.5,16], 'europe': [16,3.5], 'africa': [16.5,11],
+  'atlantic': [11.5,5.5], 'southeast-asia': [24,8], 'hawaii': [1.5,7.5]
+};
+
+function getHighlightRegions() {
+  return document.getElementById('era-select').value.split(',');
+}
+
+function drawPixelRects(data, id, fill) {
+  return (data[id]||[]).map(([x,y,w,h]) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
+  ).join('');
+}
+
+function hexPoly(col, row, s) {
+  const xOff = row % 2 === 0 ? 0 : s * 0.866;
+  const cx = col * s * 1.732 + xOff + s;
+  const cy = row * s * 1.5 + s;
+  let pts = '';
+  for (let i = 0; i < 6; i++) {
+    const angle = Math.PI / 180 * (60 * i - 30);
+    pts += `${cx + s * Math.cos(angle)},${cy + s * Math.sin(angle)} `;
+  }
+  return pts.trim();
+}
+
+function hexCenter(col, row, s) {
+  const xOff = row % 2 === 0 ? 0 : s * 0.866;
+  return [col * s * 1.732 + xOff + s, row * s * 1.5 + s];
+}
+
+const MAP_STYLES = [
+  // ─── PIXEL OUTLINE VARIATIONS ───
+  {
+    name: 'Pixel Outline Classic',
+    tag: 'outline',
+    desc: 'The original. Outline-only pixels on cream. Highlighted regions fill in solid.',
+    render(hi) {
+      let svg = '';
+      Object.keys(PIXEL_OUTLINE).forEach(id => {
+        const h = hi.includes(id);
+        if (h) {
+          svg += drawPixelRects(PIXEL_FILLED, id, '#F5C518');
+        } else {
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#C5BBA8');
+        }
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline Dark',
+    tag: 'outline',
+    desc: 'Outline pixels on a dark background. Gold fill on highlight. Moody.',
+    render(hi) {
+      let svg = '';
+      Object.keys(PIXEL_OUTLINE).forEach(id => {
+        const h = hi.includes(id);
+        if (h) {
+          svg += drawPixelRects(PIXEL_FILLED, id, '#F5C518');
+        } else {
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#5A5045');
+        }
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges"><rect width="28" height="22" fill="#1A1510"/>${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline + Fill Fade',
+    tag: 'outline',
+    desc: 'Outlines for all. Highlighted regions get a faint pixel fill behind the outline.',
+    render(hi) {
+      let svg = '';
+      Object.keys(PIXEL_OUTLINE).forEach(id => {
+        const h = hi.includes(id);
+        if (h) {
+          svg += drawPixelRects(PIXEL_FILLED, id, 'rgba(245,197,24,0.2)');
+        }
+        svg += drawPixelRects(PIXEL_OUTLINE, id, h ? '#F5C518' : '#C5BBA8');
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline + Pins',
+    tag: 'outline',
+    desc: 'Outline continents with small pixel pin markers on highlighted regions.',
+    render(hi) {
+      let svg = '';
+      Object.keys(PIXEL_OUTLINE).forEach(id => {
+        const h = hi.includes(id);
+        svg += drawPixelRects(PIXEL_OUTLINE, id, h ? '#F5C518' : '#C5BBA8');
+        if (h && PINS[id]) {
+          const [px, py] = PINS[id];
+          // Small cross pin
+          svg += `<rect x="${px}" y="${py-1}" width="1" height="3" fill="#C0392B"/>`;
+          svg += `<rect x="${px-1}" y="${py}" width="3" height="1" fill="#C0392B"/>`;
+        }
+      });
+      // Routes
+      const hiPins = hi.filter(r => PINS[r]).map(r => PINS[r]);
+      if (hiPins.length > 1) {
+        for (let i = 0; i < hiPins.length - 1; i++) {
+          const [x1,y1] = hiPins[i];
+          const [x2,y2] = hiPins[i+1];
+          svg += `<line x1="${x1+0.5}" y1="${y1+0.5}" x2="${x2+0.5}" y2="${y2+0.5}" stroke="#C0392B" stroke-width="0.3" stroke-dasharray="1,1" opacity="0.5"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline Double',
+    tag: 'outline',
+    desc: 'Two-pixel-thick outline for bolder presence. Highlighted fills solid.',
+    render(hi) {
+      let svg = '';
+      Object.keys(PIXEL_FILLED).forEach(id => {
+        const h = hi.includes(id);
+        if (h) {
+          svg += drawPixelRects(PIXEL_FILLED, id, '#F5C518');
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#D4A00A');
+        } else {
+          // Outer outline (shifted by 1 in each direction for thickness)
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#D5CCBA');
+          // Inner area in slightly different shade
+          const inner = (PIXEL_FILLED[id]||[]).filter(([x,y,w,h]) => {
+            return !(PIXEL_OUTLINE[id]||[]).some(([ox,oy]) => ox===x && oy===y);
+          });
+          inner.forEach(([x,y,w,h]) => {
+            svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#E8E0D4"/>`;
+          });
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#B0A890');
+        }
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline Glow',
+    tag: 'outline',
+    desc: 'Outline on dark. Highlighted outlines get a soft golden glow behind them.',
+    render(hi) {
+      let defs = `<defs><filter id="pxglow"><feGaussianBlur stdDeviation="0.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+      let svg = '';
+      Object.keys(PIXEL_OUTLINE).forEach(id => {
+        const h = hi.includes(id);
+        if (h) {
+          // Glow layer
+          svg += `<g filter="url(#pxglow)" opacity="0.6">${drawPixelRects(PIXEL_FILLED, id, '#F5C518')}</g>`;
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#FDE68A');
+        } else {
+          svg += drawPixelRects(PIXEL_OUTLINE, id, '#4A4540');
+        }
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges"><rect width="28" height="22" fill="#1A1510"/>${defs}${svg}</svg>`;
+    }
+  },
+
+  // ─── HEX TILE VARIATIONS ───
+  {
+    name: 'Hex Classic',
+    tag: 'hex',
+    desc: 'The original hex grid. Gold fill on highlight, subtle borders.',
+    render(hi) {
+      const s = 4;
+      let svg = '';
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          svg += `<polygon points="${hexPoly(c,r,s)}" fill="${h ? '#F5C518' : '#DDD5C4'}" stroke="${h ? '#D4A00A' : '#F5EDDA'}" stroke-width="0.5"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 110">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex Dark',
+    tag: 'hex',
+    desc: 'Hex grid on dark. Highlighted hexes glow gold. Strong contrast.',
+    render(hi) {
+      const s = 4;
+      let svg = '';
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          svg += `<polygon points="${hexPoly(c,r,s)}" fill="${h ? '#F5C518' : '#2A2520'}" stroke="${h ? '#FDE68A' : '#3A3530'}" stroke-width="0.5"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#1A1510" rx="2"/>${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex Outline',
+    tag: 'hex',
+    desc: 'Only the hex borders, no fill. Highlighted hexes get a gold outline and faint fill.',
+    render(hi) {
+      const s = 4;
+      let svg = '';
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          svg += `<polygon points="${hexPoly(c,r,s)}" fill="${h ? 'rgba(245,197,24,0.15)' : 'none'}" stroke="${h ? '#D4A00A' : '#D0C8B8'}" stroke-width="${h ? 1 : 0.4}"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 110">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex Raised',
+    tag: 'hex',
+    desc: 'Isometric hex tiles. Highlighted regions pop up with a 3D shadow.',
+    render(hi) {
+      const s = 4;
+      const lift = 2;
+      let svg = '';
+      // Shadows first (behind everything)
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        if (h) {
+          cells.forEach(([c, r]) => {
+            const pts = hexPoly(c, r, s).split(' ').map(p => {
+              const [x,y] = p.split(',');
+              return `${x},${parseFloat(y)+lift}`;
+            }).join(' ');
+            svg += `<polygon points="${pts}" fill="#5C3D1A" opacity="0.2"/>`;
+          });
+        }
+      });
+      // Then tiles
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          const pts = h ? hexPoly(c, r, s).split(' ').map(p => {
+            const [x,y] = p.split(',');
+            return `${x},${parseFloat(y)-lift}`;
+          }).join(' ') : hexPoly(c, r, s);
+          svg += `<polygon points="${pts}" fill="${h ? '#F5C518' : '#DDD5C4'}" stroke="${h ? '#D4A00A' : '#F5EDDA'}" stroke-width="0.5"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 114">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex Gradient',
+    tag: 'hex',
+    desc: 'Each highlighted hex has a slightly different gold shade. Gives depth and warmth.',
+    render(hi) {
+      const s = 4;
+      const golds = ['#F5C518','#E8B40E','#FDE68A','#D4A00A','#FFCA28','#FFB300'];
+      let gi = 0;
+      let svg = '';
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          const fill = h ? golds[gi++ % golds.length] : '#DDD5C4';
+          svg += `<polygon points="${hexPoly(c,r,s)}" fill="${fill}" stroke="${h ? '#5C3D1A' : '#F5EDDA'}" stroke-width="${h ? 0.6 : 0.4}"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 110">${svg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex + Pixel Pins',
+    tag: 'mix',
+    desc: 'Hex tile continents with pixel-style cross markers and dashed routes.',
+    render(hi) {
+      const s = 4;
+      let svg = '';
+      // Hex tiles
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const h = hi.includes(id);
+        cells.forEach(([c, r]) => {
+          svg += `<polygon points="${hexPoly(c,r,s)}" fill="${h ? 'rgba(245,197,24,0.3)' : '#E8E0D0'}" stroke="${h ? '#D4A00A' : '#DDD5C4'}" stroke-width="0.4"/>`;
+        });
+      });
+      // Pixel-style pins on highlighted (using hex centers)
+      const pinCoords = [];
+      hi.filter(r => HEX_REGIONS[r]).forEach(id => {
+        // Use center of the region's cells
+        const cells = HEX_REGIONS[id];
+        const mid = cells[Math.floor(cells.length / 2)];
+        const [cx, cy] = hexCenter(mid[0], mid[1], s);
+        pinCoords.push([cx, cy]);
+        // Diamond pin
+        svg += `<polygon points="${cx},${cy-4} ${cx+3},${cy} ${cx},${cy+4} ${cx-3},${cy}" fill="#C0392B" stroke="#fff" stroke-width="0.6"/>`;
+        svg += `<rect x="${cx-0.8}" y="${cy-0.8}" width="1.6" height="1.6" fill="#fff"/>`;
+      });
+      // Routes
+      if (pinCoords.length > 1) {
+        for (let i = 0; i < pinCoords.length - 1; i++) {
+          svg += `<line x1="${pinCoords[i][0]}" y1="${pinCoords[i][1]}" x2="${pinCoords[i+1][0]}" y2="${pinCoords[i+1][1]}" stroke="#C0392B" stroke-width="0.6" stroke-dasharray="3,2" opacity="0.4"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 220 110">${svg}</svg>`;
+    }
+  }
+];
+
+function updateAll() {
+  const highlighted = getHighlightRegions();
+  document.getElementById('grid').innerHTML = MAP_STYLES.map(style => `
+    <div class="card">
+      <span class="tag ${style.tag}">${style.tag}</span>
+      <h2>${style.name}</h2>
+      <p>${style.desc}</p>
+      <div class="map-preview">${style.render(highlighted)}</div>
+    </div>
+  `).join('');
+}
+
+updateAll();
+</script>
+</body>
+</html>

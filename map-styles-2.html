@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Styles — Pixel & Geometric</title>
+<style>
+  :root {
+    --gold: #F5C518;
+    --gold-light: #FDE68A;
+    --green: #2D5016;
+    --green-light: #4A7C23;
+    --cream: #FFF8E7;
+    --brown: #5C3D1A;
+    --text: #2C1810;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', serif; background: var(--cream); color: var(--text); padding: 2rem; }
+  h1 { text-align: center; color: var(--brown); margin-bottom: 0.25rem; font-size: 2rem; }
+  .subtitle { text-align: center; color: var(--green); margin-bottom: 1rem; font-size: 1rem; }
+  .controls { text-align: center; margin-bottom: 2rem; }
+  .controls label {
+    font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--brown);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem;
+  }
+  .controls select {
+    font-family: 'Georgia', serif; font-size: 0.9rem; color: var(--brown);
+    padding: 0.3rem 0.5rem; border: 1px solid rgba(92,61,26,0.3); border-radius: 6px; background: #fff;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+  }
+  .card {
+    background: #fff; border-radius: 16px; padding: 1.5rem; text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .card h2 { color: var(--brown); font-size: 1.1rem; margin-bottom: 0.25rem; }
+  .card p { color: #666; font-size: 0.8rem; line-height: 1.4; margin-bottom: 1rem; }
+  .map-preview { width: 100%; max-width: 320px; margin: 0 auto; }
+  .map-preview svg { width: 100%; height: auto; }
+  .tag {
+    display: inline-block; font-family: 'Courier New', monospace; font-size: 0.65rem;
+    font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 2rem;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+  }
+  .tag.pixel { background: #E8D5FF; color: #5B21B6; }
+  .tag.geo { background: #D5F0FF; color: #0E4DA4; }
+  .tag.hybrid { background: #FFE4D5; color: #B44A0E; }
+</style>
+</head>
+<body>
+
+<h1>Pixel & Geometric Maps</h1>
+<p class="subtitle">Angular map styles to match your pineapple mascot</p>
+
+<div class="controls">
+  <label>Highlight:</label>
+  <select id="era-select" onchange="updateAll()">
+    <option value="south-america">Wild Origins (South America)</option>
+    <option value="caribbean,europe" selected>European Contact (Caribbean + Europe)</option>
+    <option value="europe">The Impossible Luxury (Europe)</option>
+    <option value="europe,north-america">Architecture & Status (Europe + Americas)</option>
+    <option value="hawaii">The Dole Era (Hawaii)</option>
+    <option value="hawaii,southeast-asia,central-america">Peak Pineapple (Global)</option>
+    <option value="south-america,north-america,europe,southeast-asia,central-america,hawaii,africa">Modern (Everywhere)</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+// Angular/polygon continent shapes — deliberately blocky and faceted
+const CONTINENTS_ANGULAR = {
+  'north-america': 'M 12,20 L 20,12 L 32,8 L 44,8 L 54,10 L 62,8 L 68,14 L 70,22 L 68,30 L 62,36 L 54,42 L 50,46 L 44,44 L 40,48 L 36,44 L 30,38 L 24,32 L 16,26 Z',
+  'central-america': 'M 42,48 L 48,46 L 52,52 L 54,58 L 50,62 L 46,60 L 42,54 Z',
+  'caribbean': 'M 56,42 L 62,40 L 66,44 L 62,48 L 56,46 Z',
+  'south-america': 'M 50,62 L 56,60 L 64,64 L 70,72 L 74,82 L 72,92 L 66,98 L 58,104 L 52,100 L 48,92 L 46,82 L 44,72 L 46,66 Z',
+  'europe': 'M 106,18 L 112,10 L 120,8 L 130,10 L 136,16 L 138,22 L 134,28 L 128,34 L 122,36 L 116,34 L 110,30 L 106,24 Z',
+  'africa': 'M 112,40 L 120,36 L 130,38 L 138,44 L 142,54 L 142,66 L 138,78 L 132,86 L 124,88 L 116,84 L 110,76 L 108,66 L 108,54 L 110,46 Z',
+  'atlantic': 'M 84,30 L 90,28 L 96,32 L 92,38 L 86,36 Z',
+  'southeast-asia': 'M 170,38 L 180,32 L 190,32 L 200,36 L 206,44 L 202,52 L 194,56 L 184,56 L 176,52 L 170,44 Z',
+  'hawaii': 'M 16,42 L 22,40 L 26,44 L 22,48 L 16,46 Z'
+};
+
+// Pixel grid continent shapes (built from rectangles)
+function pixelContinent(id, hi) {
+  const PIXEL = {
+    'north-america': [
+      [3,1,8,1],[2,2,10,1],[1,3,12,1],[1,4,12,1],[1,5,11,1],[2,6,9,1],[3,7,7,1],[4,8,5,1],[5,9,3,1]
+    ],
+    'central-america': [
+      [5,9,2,1],[5,10,2,1],[6,11,2,1],[6,12,1,1]
+    ],
+    'caribbean': [
+      [7,7,3,1],[8,8,2,1]
+    ],
+    'south-america': [
+      [6,12,4,1],[5,13,5,1],[5,14,6,1],[6,15,5,1],[6,16,5,1],[7,17,4,1],[7,18,3,1],[7,19,2,1],[7,20,2,1]
+    ],
+    'europe': [
+      [15,1,4,1],[14,2,5,1],[14,3,6,1],[14,4,6,1],[15,5,4,1],[15,6,3,1]
+    ],
+    'africa': [
+      [14,7,5,1],[14,8,6,1],[14,9,6,1],[14,10,6,1],[14,11,6,1],[14,12,6,1],[15,13,5,1],[15,14,4,1],[16,15,3,1],[16,16,2,1]
+    ],
+    'atlantic': [
+      [11,5,2,1],[11,6,2,1]
+    ],
+    'southeast-asia': [
+      [22,6,5,1],[22,7,6,1],[23,8,5,1],[23,9,4,1],[24,10,3,1]
+    ],
+    'hawaii': [
+      [1,7,2,1],[1,8,2,1]
+    ]
+  };
+  const rects = PIXEL[id] || [];
+  const fill = hi ? '#F5C518' : '#C5BBA8';
+  return rects.map(([x,y,w,h]) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
+  ).join('');
+}
+
+const PINS = {
+  'north-america': [42, 22], 'central-america': [47, 54], 'caribbean': [60, 44],
+  'south-america': [58, 80], 'europe': [120, 22], 'africa': [125, 62],
+  'atlantic': [89, 33], 'southeast-asia': [188, 44], 'hawaii': [21, 44]
+};
+
+function getHighlightRegions() {
+  return document.getElementById('era-select').value.split(',');
+}
+
+const MAP_STYLES = [
+  {
+    name: 'Straight Edge',
+    tag: 'geo',
+    desc: 'Angular polygon continents — no curves at all. Clean geometric shapes.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#F5C518' : '#DDD5C4'}" stroke="${hi ? '#5C3D1A' : '#FFF8E7'}" stroke-width="${hi ? 1 : 0.5}" stroke-linejoin="miter" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Faceted Gem',
+    tag: 'geo',
+    desc: 'Internal triangle facets with different shades, like a low-poly 3D render.',
+    render(highlighted) {
+      const facets = {
+        'north-america': [
+          ['M 12,20 L 32,8 L 40,24 Z','0'],['M 32,8 L 54,10 L 40,24 Z','1'],['M 54,10 L 68,14 L 40,24 Z','2'],
+          ['M 68,14 L 70,22 L 62,36 Z','1'],['M 40,24 L 68,14 L 62,36 Z','0'],['M 12,20 L 40,24 L 30,38 Z','2'],
+          ['M 40,24 L 62,36 L 50,46 Z','1'],['M 40,24 L 50,46 L 36,44 Z','0'],['M 40,24 L 36,44 L 30,38 Z','2'],
+          ['M 12,20 L 30,38 L 16,26 Z','1']
+        ],
+        'south-america': [
+          ['M 50,62 L 64,64 L 58,80 Z','0'],['M 64,64 L 74,82 L 58,80 Z','1'],
+          ['M 74,82 L 66,98 L 58,80 Z','2'],['M 58,80 L 66,98 L 52,100 Z','0'],
+          ['M 50,62 L 58,80 L 46,82 Z','1'],['M 46,82 L 58,80 L 52,100 Z','2'],
+          ['M 50,62 L 46,82 L 44,72 Z','0']
+        ],
+        'europe': [
+          ['M 106,18 L 120,8 L 122,22 Z','0'],['M 120,8 L 136,16 L 122,22 Z','1'],
+          ['M 136,16 L 138,22 L 128,34 Z','2'],['M 122,22 L 136,16 L 128,34 Z','0'],
+          ['M 106,18 L 122,22 L 110,30 Z','1'],['M 122,22 L 128,34 L 116,34 Z','2'],
+          ['M 122,22 L 116,34 L 110,30 Z','0']
+        ],
+        'africa': [
+          ['M 112,40 L 130,38 L 126,58 Z','0'],['M 130,38 L 142,54 L 126,58 Z','1'],
+          ['M 142,54 L 142,66 L 126,58 Z','2'],['M 126,58 L 142,66 L 132,86 Z','0'],
+          ['M 112,40 L 126,58 L 110,60 Z','1'],['M 110,60 L 126,58 L 124,88 Z','2'],
+          ['M 126,58 L 132,86 L 124,88 Z','0'],['M 110,60 L 124,88 L 110,76 Z','1']
+        ],
+        'southeast-asia': [
+          ['M 170,38 L 190,32 L 188,46 Z','0'],['M 190,32 L 206,44 L 188,46 Z','1'],
+          ['M 188,46 L 206,44 L 194,56 Z','2'],['M 170,38 L 188,46 L 176,52 Z','0'],
+          ['M 188,46 L 194,56 L 176,52 Z','1']
+        ]
+      };
+      const shades = {
+        base: ['#D8D0C0','#CCC4B4','#E0D8C8'],
+        hi: ['#F5C518','#E8B40E','#FDE68A']
+      };
+
+      let all = '';
+      Object.entries(CONTINENTS_ANGULAR).forEach(([id, d]) => {
+        const hi = highlighted.includes(id);
+        if (facets[id]) {
+          facets[id].forEach(([fd, si]) => {
+            const s = hi ? shades.hi : shades.base;
+            all += `<path d="${fd}" fill="${s[si]}" stroke="${hi ? '#5C3D1A' : '#F5EDDA'}" stroke-width="0.5" stroke-linejoin="miter"/>`;
+          });
+        } else {
+          all += `<path d="${d}" fill="${hi ? '#F5C518' : '#DDD5C4'}" stroke="${hi ? '#5C3D1A' : '#F5EDDA'}" stroke-width="0.5" stroke-linejoin="miter"/>`;
+        }
+      });
+      return `<svg viewBox="0 0 220 110">${all}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Grid',
+    tag: 'pixel',
+    desc: 'Pure pixel art. Continents built from small rectangles on a grid.',
+    render(highlighted) {
+      let all = '';
+      Object.keys(CONTINENTS_ANGULAR).forEach(id => {
+        all += pixelContinent(id, highlighted.includes(id));
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges"><rect width="28" height="22" fill="#FAF6EE"/>${all}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Grid Dark',
+    tag: 'pixel',
+    desc: 'Pixel continents on a dark background. Highlighted regions glow gold.',
+    render(highlighted) {
+      let all = '';
+      Object.keys(CONTINENTS_ANGULAR).forEach(id => {
+        const hi = highlighted.includes(id);
+        const PIXEL_DARK = {
+          'north-america': [[3,1,8,1],[2,2,10,1],[1,3,12,1],[1,4,12,1],[1,5,11,1],[2,6,9,1],[3,7,7,1],[4,8,5,1],[5,9,3,1]],
+          'central-america': [[5,9,2,1],[5,10,2,1],[6,11,2,1],[6,12,1,1]],
+          'caribbean': [[7,7,3,1],[8,8,2,1]],
+          'south-america': [[6,12,4,1],[5,13,5,1],[5,14,6,1],[6,15,5,1],[6,16,5,1],[7,17,4,1],[7,18,3,1],[7,19,2,1],[7,20,2,1]],
+          'europe': [[15,1,4,1],[14,2,5,1],[14,3,6,1],[14,4,6,1],[15,5,4,1],[15,6,3,1]],
+          'africa': [[14,7,5,1],[14,8,6,1],[14,9,6,1],[14,10,6,1],[14,11,6,1],[14,12,6,1],[15,13,5,1],[15,14,4,1],[16,15,3,1],[16,16,2,1]],
+          'atlantic': [[11,5,2,1],[11,6,2,1]],
+          'southeast-asia': [[22,6,5,1],[22,7,6,1],[23,8,5,1],[23,9,4,1],[24,10,3,1]],
+          'hawaii': [[1,7,2,1],[1,8,2,1]]
+        };
+        const fill = hi ? '#F5C518' : '#4A4035';
+        (PIXEL_DARK[id]||[]).forEach(([x,y,w,h]) => {
+          all += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges"><rect width="28" height="22" fill="#1A1510" rx="0"/>${all}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Outline',
+    tag: 'pixel',
+    desc: 'Pixel continents drawn with just the border pixels. Light and airy.',
+    render(highlighted) {
+      // Draw outlines by placing pixels at edges
+      const OUTLINES = {
+        'north-america': [[3,1,8,1],[2,2,1,1],[11,2,1,1],[1,3,1,1],[12,3,1,1],[1,4,1,1],[12,4,1,1],[1,5,1,1],[11,5,1,1],[2,6,1,1],[10,6,1,1],[3,7,1,1],[9,7,1,1],[4,8,1,1],[8,8,1,1],[5,9,1,1],[7,9,1,1]],
+        'central-america': [[5,9,2,1],[5,10,1,1],[6,10,1,1],[6,11,2,1],[6,12,1,1]],
+        'caribbean': [[7,7,3,1],[8,8,2,1]],
+        'south-america': [[6,12,4,1],[5,13,1,1],[9,13,1,1],[5,14,1,1],[10,14,1,1],[6,15,1,1],[10,15,1,1],[6,16,1,1],[10,16,1,1],[7,17,1,1],[10,17,1,1],[7,18,1,1],[9,18,1,1],[7,19,1,1],[8,19,1,1],[7,20,2,1]],
+        'europe': [[15,1,4,1],[14,2,1,1],[18,2,1,1],[14,3,1,1],[19,3,1,1],[14,4,1,1],[19,4,1,1],[15,5,1,1],[18,5,1,1],[15,6,1,1],[17,6,1,1]],
+        'africa': [[14,7,5,1],[14,8,1,1],[19,8,1,1],[14,9,1,1],[19,9,1,1],[14,10,1,1],[19,10,1,1],[14,11,1,1],[19,11,1,1],[14,12,1,1],[19,12,1,1],[15,13,1,1],[19,13,1,1],[15,14,1,1],[18,14,1,1],[16,15,1,1],[18,15,1,1],[16,16,2,1]],
+        'atlantic': [[11,5,2,1],[11,6,2,1]],
+        'southeast-asia': [[22,6,5,1],[22,7,1,1],[27,7,1,1],[23,8,1,1],[27,8,1,1],[23,9,1,1],[26,9,1,1],[24,10,3,1]],
+        'hawaii': [[1,7,2,1],[1,8,2,1]]
+      };
+      let all = '';
+      Object.entries(OUTLINES).forEach(([id, rects]) => {
+        const hi = highlighted.includes(id);
+        const fill = hi ? '#F5C518' : '#C5BBA8';
+        rects.forEach(([x,y,w,h]) => {
+          all += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 28 22" shape-rendering="crispEdges"><rect width="28" height="22" fill="#FAF6EE"/>${all}</svg>`;
+    }
+  },
+  {
+    name: 'Geo Dark',
+    tag: 'geo',
+    desc: 'Angular continents on dark background. Highlighted regions in bright gold.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#F5C518' : '#3A3530'}" stroke="${hi ? '#FDE68A' : '#4A4540'}" stroke-width="${hi ? 1 : 0.5}" stroke-linejoin="miter"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#1A1510" rx="4"/>${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Geo Wireframe',
+    tag: 'geo',
+    desc: 'Outlines only, no fill. Highlighted regions get a translucent gold fill.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'rgba(245,197,24,0.15)' : 'none'}" stroke="${hi ? '#D4A00A' : '#C5BBA8'}" stroke-width="${hi ? 1.5 : 0.8}" stroke-linejoin="miter"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Geo Pins',
+    tag: 'geo',
+    desc: 'Angular continents with diamond-shaped pin markers and route lines.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#EDE4D0' : '#E8E0D0'}" stroke="${hi ? '#B0A080' : '#DDD5C4'}" stroke-width="0.5" stroke-linejoin="miter"/>`;
+      }).join('');
+      const hiPins = highlighted.filter(r => PINS[r]).map(r => PINS[r]);
+      const pinsSvg = hiPins.map(([x,y]) =>
+        `<polygon points="${x},${y-5} ${x+3.5},${y} ${x},${y+5} ${x-3.5},${y}" fill="#C0392B" stroke="#fff" stroke-width="0.8" stroke-linejoin="miter"/>` +
+        `<rect x="${x-1}" y="${y-1}" width="2" height="2" fill="#fff"/>`
+      ).join('');
+      let routeSvg = '';
+      if (hiPins.length > 1) {
+        const pts = hiPins.map(([x,y]) => `${x},${y}`).join(' ');
+        routeSvg = `<polyline points="${pts}" fill="none" stroke="#C0392B" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.5"/>`;
+      }
+      return `<svg viewBox="0 0 220 110">${paths}${routeSvg}${pinsSvg}</svg>`;
+    }
+  },
+  {
+    name: 'Hex Tiles',
+    tag: 'pixel',
+    desc: 'Hex-grid tile map. Each continent is built from hexagonal cells.',
+    render(highlighted) {
+      const s = 4; // hex size
+      const HEX_REGIONS = {
+        'north-america': [[2,1],[3,1],[4,1],[5,1],[6,1],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[2,3],[3,3],[4,3],[5,3],[6,3],[3,4],[4,4],[5,4]],
+        'central-america': [[4,5],[5,5],[5,6]],
+        'caribbean': [[6,4],[7,4]],
+        'south-america': [[5,6],[6,6],[5,7],[6,7],[7,7],[5,8],[6,8],[7,8],[6,9],[7,9],[6,10],[7,10],[7,11]],
+        'europe': [[13,1],[14,1],[15,1],[13,2],[14,2],[15,2],[16,2],[13,3],[14,3],[15,3]],
+        'africa': [[13,4],[14,4],[15,4],[13,5],[14,5],[15,5],[16,5],[13,6],[14,6],[15,6],[16,6],[14,7],[15,7],[16,7],[14,8],[15,8]],
+        'atlantic': [[10,3],[10,4]],
+        'southeast-asia': [[20,3],[21,3],[22,3],[20,4],[21,4],[22,4],[23,4],[21,5],[22,5]],
+        'hawaii': [[1,4],[1,5]]
+      };
+      function hexPath(col, row) {
+        const xOff = row % 2 === 0 ? 0 : s * 0.866;
+        const cx = col * s * 1.732 + xOff + s;
+        const cy = row * s * 1.5 + s;
+        let pts = '';
+        for (let i = 0; i < 6; i++) {
+          const angle = Math.PI / 180 * (60 * i - 30);
+          pts += `${cx + s * Math.cos(angle)},${cy + s * Math.sin(angle)} `;
+        }
+        return `<polygon points="${pts.trim()}"`;
+      }
+      let all = '';
+      Object.entries(HEX_REGIONS).forEach(([id, cells]) => {
+        const hi = highlighted.includes(id);
+        const fill = hi ? '#F5C518' : '#DDD5C4';
+        const stroke = hi ? '#D4A00A' : '#F5EDDA';
+        cells.forEach(([c, r]) => {
+          all += `${hexPath(c, r)} fill="${fill}" stroke="${stroke}" stroke-width="0.5"/>`;
+        });
+      });
+      return `<svg viewBox="0 0 220 110">${all}</svg>`;
+    }
+  },
+  {
+    name: 'Isometric Blocks',
+    tag: 'hybrid',
+    desc: 'Continents as isometric raised blocks. Highlighted regions pop up higher.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        const depth = hi ? 6 : 3;
+        const topFill = hi ? '#F5C518' : '#DDD5C4';
+        const rightFill = hi ? '#D4A00A' : '#C5BBA8';
+        const leftFill = hi ? '#E8B40E' : '#B8B0A0';
+        // Parse the path to get points for the top face
+        const coords = d.match(/[\d.]+/g).map(Number);
+        const pts = [];
+        for (let i = 0; i < coords.length; i += 2) pts.push([coords[i], coords[i+1]]);
+        // Offset top face up
+        const topPts = pts.map(([x,y]) => `${x},${y - depth}`).join(' ');
+        // Right side: connect right-most bottom/top edges
+        const rightSide = pts.map(([x,y]) => `${x},${y}`).join(' ') + ' ' +
+          [...pts].reverse().map(([x,y]) => `${x},${y - depth}`).join(' ');
+        return `<polygon points="${rightSide}" fill="${rightFill}" opacity="0.6"/>` +
+          `<polygon points="${topPts}" fill="${topFill}" stroke="${hi ? '#5C3D1A' : '#E8E0D0'}" stroke-width="0.5" stroke-linejoin="miter"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 116">${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Pixel Dither',
+    tag: 'pixel',
+    desc: 'Dithered/stippled pixel fill. Edges dissolve into dots like a retro printout.',
+    render(highlighted) {
+      let defs = `<defs>
+        <pattern id="dith" width="2" height="2" patternUnits="userSpaceOnUse" shape-rendering="crispEdges">
+          <rect width="1" height="1" fill="#C5BBA8"/><rect x="1" y="1" width="1" height="1" fill="#C5BBA8"/>
+        </pattern>
+        <pattern id="dith-hi" width="2" height="2" patternUnits="userSpaceOnUse" shape-rendering="crispEdges">
+          <rect width="1" height="1" fill="#F5C518"/><rect x="1" y="1" width="1" height="1" fill="#F5C518"/>
+        </pattern>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#F5C518' : '#DDD5C4'}" stroke-linejoin="miter"/>` +
+          `<path d="${d}" fill="url(#${hi ? 'dith-hi' : 'dith'})" stroke="none" transform="translate(1,1) scale(0.97)"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#FAF6EE"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Blueprint Geo',
+    tag: 'hybrid',
+    desc: 'Angular outlines on blue grid paper. Technical drawing vibes.',
+    render(highlighted) {
+      let defs = `<defs>
+        <pattern id="bp2" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.3"/>
+        </pattern>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS_ANGULAR).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'rgba(245,197,24,0.15)' : 'none'}" stroke="${hi ? '#F5C518' : 'rgba(255,255,255,0.2)'}" stroke-width="${hi ? 1.2 : 0.6}" stroke-linejoin="miter"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#1A3A5C" rx="4"/><rect width="220" height="110" fill="url(#bp2)"/>${paths}</svg>`;
+    }
+  }
+];
+
+function updateAll() {
+  const highlighted = getHighlightRegions();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = MAP_STYLES.map(style => `
+    <div class="card">
+      <span class="tag ${style.tag}">${style.tag}</span>
+      <h2>${style.name}</h2>
+      <p>${style.desc}</p>
+      <div class="map-preview">${style.render(highlighted)}</div>
+    </div>
+  `).join('');
+}
+
+updateAll();
+</script>
+</body>
+</html>

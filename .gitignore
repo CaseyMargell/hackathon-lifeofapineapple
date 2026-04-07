@@ -1,0 +1,5 @@
+# FontCrafter (separate project)
+build_fc.js
+fc_eng_*.js
+fc_mod_*.js
+fontcrafter.html

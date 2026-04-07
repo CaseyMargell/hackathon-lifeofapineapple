@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Style Variations</title>
+<style>
+  :root {
+    --gold: #F5C518;
+    --gold-light: #FDE68A;
+    --green: #2D5016;
+    --green-light: #4A7C23;
+    --cream: #FFF8E7;
+    --cream-dark: #F5EDDA;
+    --brown: #5C3D1A;
+    --text: #2C1810;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', serif; background: var(--cream); color: var(--text); padding: 2rem; }
+  h1 { text-align: center; color: var(--brown); margin-bottom: 0.25rem; font-size: 2rem; }
+  .subtitle { text-align: center; color: var(--green); margin-bottom: 1rem; font-size: 1rem; }
+  .controls {
+    text-align: center; margin-bottom: 2rem;
+  }
+  .controls label {
+    font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--brown);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem;
+  }
+  .controls select {
+    font-family: 'Georgia', serif; font-size: 0.9rem; color: var(--brown);
+    padding: 0.3rem 0.5rem; border: 1px solid rgba(92,61,26,0.3); border-radius: 6px;
+    background: #fff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .card h2 { color: var(--brown); font-size: 1.1rem; margin-bottom: 0.25rem; }
+  .card p { color: #666; font-size: 0.8rem; line-height: 1.4; margin-bottom: 1rem; }
+  .map-preview { width: 100%; max-width: 320px; margin: 0 auto; }
+  .map-preview svg { width: 100%; height: auto; }
+  .tag {
+    display: inline-block; font-family: 'Courier New', monospace; font-size: 0.65rem;
+    font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 2rem;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+  }
+  .tag.smooth { background: #D5F0FF; color: #0E4DA4; }
+  .tag.textured { background: #E8D5FF; color: #5B21B6; }
+  .tag.stylized { background: #FFE4D5; color: #B44A0E; }
+  .tag.minimal { background: #D5FFE0; color: #0E6B2E; }
+</style>
+</head>
+<body>
+
+<h1>Map Style Variations</h1>
+<p class="subtitle">Pick a map style for the pineapple's journey</p>
+
+<div class="controls">
+  <label>Highlight example:</label>
+  <select id="era-select" onchange="updateAll()">
+    <option value="south-america">Wild Origins (South America)</option>
+    <option value="caribbean,europe" selected>European Contact (Caribbean + Europe)</option>
+    <option value="europe">The Impossible Luxury (Europe)</option>
+    <option value="europe,north-america">Architecture & Status (Europe + Americas)</option>
+    <option value="hawaii">The Dole Era (Hawaii)</option>
+    <option value="hawaii,southeast-asia,central-america">Peak Pineapple (Global)</option>
+    <option value="south-america,north-america,europe,southeast-asia,central-america,hawaii,africa">Modern (Everywhere)</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+// Shared continent paths (smoother bezier curves)
+const CONTINENTS = {
+  'north-america':
+    'M 8,22 C 8,18 12,14 18,12 C 22,10 30,8 38,7 C 44,6 50,7 55,8 ' +
+    'C 60,9 64,10 66,14 C 68,18 69,22 68,26 C 67,30 65,34 62,37 ' +
+    'C 59,40 55,42 52,44 C 50,45 48,47 45,46 C 42,45 40,47 38,46 ' +
+    'C 36,44 33,40 30,36 C 26,32 22,28 16,26 C 12,24 9,24 8,22 Z',
+  'central-america':
+    'M 42,47 C 44,46 47,47 49,50 C 51,53 53,55 53,57 ' +
+    'C 53,59 51,61 49,62 C 47,63 45,61 43,58 C 41,55 40,52 40,50 C 40,48 41,47 42,47 Z',
+  'caribbean':
+    'M 55,42 C 58,41 61,41 64,43 C 66,44 66,46 64,47 ' +
+    'C 62,48 58,48 56,47 C 54,46 54,43 55,42 Z',
+  'south-america':
+    'M 50,62 C 53,60 58,61 63,64 C 67,67 70,72 73,78 ' +
+    'C 75,84 73,90 70,94 C 67,98 63,101 59,103 C 55,104 52,102 50,98 ' +
+    'C 48,94 47,88 46,82 C 45,76 45,70 46,66 C 47,63 48,62 50,62 Z',
+  'europe':
+    'M 104,18 C 106,14 110,10 116,9 C 120,8 124,8 128,9 ' +
+    'C 132,10 136,12 138,16 C 139,20 138,24 136,27 ' +
+    'C 134,30 131,32 129,34 C 127,36 124,36 121,35 ' +
+    'C 118,34 115,35 112,33 C 109,31 106,28 105,24 C 104,22 103,20 104,18 Z',
+  'africa':
+    'M 112,40 C 116,37 122,36 128,38 C 133,40 137,43 140,48 ' +
+    'C 142,53 143,60 142,66 C 141,72 139,78 136,82 ' +
+    'C 133,86 129,88 125,88 C 121,88 117,85 114,80 ' +
+    'C 111,75 109,68 108,62 C 107,56 108,50 110,44 C 111,42 111,41 112,40 Z',
+  'atlantic':
+    'M 84,30 C 87,28 91,28 94,30 C 96,32 96,35 94,37 ' +
+    'C 91,38 87,38 84,37 C 82,35 82,32 84,30 Z',
+  'southeast-asia':
+    'M 170,38 C 174,34 180,32 186,32 C 192,32 197,34 202,38 ' +
+    'C 205,41 206,46 204,50 C 202,54 198,56 193,57 ' +
+    'C 188,58 182,57 177,54 C 173,51 170,47 169,43 C 169,40 169,39 170,38 Z',
+  'hawaii':
+    'M 16,42 C 18,40 21,40 24,41 C 26,42 27,44 26,46 ' +
+    'C 25,48 22,49 19,48 C 16,47 15,44 16,42 Z'
+};
+
+// Pin positions (approximate center of each region)
+const PINS = {
+  'north-america': [42, 22],
+  'central-america': [47, 54],
+  'caribbean': [60, 44],
+  'south-america': [58, 80],
+  'europe': [120, 22],
+  'africa': [125, 62],
+  'atlantic': [89, 33],
+  'southeast-asia': [188, 44],
+  'hawaii': [21, 44]
+};
+
+function getHighlightRegions() {
+  return document.getElementById('era-select').value.split(',');
+}
+
+const MAP_STYLES = [
+  {
+    name: 'Smooth Natural',
+    tag: 'smooth',
+    desc: 'Current style. Curved bezier continents with a fill color swap on highlight.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#F5C518' : '#DDD5C4'}" stroke="${hi ? '#5C3D1A' : '#FFF8E7'}" stroke-width="${hi ? 1 : 0.5}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Watercolor',
+    tag: 'textured',
+    desc: 'Soft diffused edges with gentle gradients. Looks painted.',
+    render(highlighted) {
+      let defs = `<defs>
+        <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="wc-glow">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        const fill = hi ? '#F5C518' : '#D5CCBA';
+        const opacity = hi ? 0.9 : 0.6;
+        return `<path d="${d}" fill="${fill}" opacity="${opacity}" filter="url(#wc)" stroke="none" />` +
+          (hi ? `<path d="${d}" fill="${fill}" opacity="0.3" filter="url(#wc-glow)" />` : '');
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#F0EBE0" rx="6"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Dotted / Stippled',
+    tag: 'textured',
+    desc: 'Continents filled with dot patterns like an old engraving.',
+    render(highlighted) {
+      let defs = `<defs>
+        <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="0.7" fill="#A09880"/>
+        </pattern>
+        <pattern id="dots-hi" width="3" height="3" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="0.9" fill="#B8860B"/>
+        </pattern>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'url(#dots-hi)' : 'url(#dots)'}" stroke="${hi ? '#D4A00A' : '#C5BBA8'}" stroke-width="0.8" />` +
+          (hi ? `<path d="${d}" fill="#F5C518" opacity="0.25" />` : '');
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#FAF6EE" rx="6"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Dark Globe',
+    tag: 'stylized',
+    desc: 'Dark background with glowing highlighted regions. Dramatic.',
+    render(highlighted) {
+      let defs = `<defs>
+        <radialGradient id="globe-bg" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#2A2520"/>
+          <stop offset="100%" stop-color="#1A1510"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        if (hi) {
+          return `<path d="${d}" fill="#F5C518" opacity="0.9" filter="url(#glow)" />`;
+        }
+        return `<path d="${d}" fill="#4A4035" stroke="#5A5045" stroke-width="0.5" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="url(#globe-bg)" rx="6"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Outline Only',
+    tag: 'minimal',
+    desc: 'Just outlines. Clean, light, and lets the content breathe.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'rgba(245,197,24,0.15)' : 'none'}" stroke="${hi ? '#D4A00A' : '#C5BBA8'}" stroke-width="${hi ? 1.5 : 0.8}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Passport Ink',
+    tag: 'stylized',
+    desc: 'Stamped ink aesthetic matching the passport stamps in each section.',
+    render(highlighted) {
+      let defs = `<defs>
+        <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/>
+        </filter>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#C0392B' : '#C5BBA8'}" opacity="${hi ? 0.75 : 0.35}"
+          stroke="${hi ? '#C0392B' : '#B0A890'}" stroke-width="${hi ? 1.5 : 0.5}"
+          stroke-dasharray="${hi ? '3,1' : 'none'}" filter="url(#ink)" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#FAF4E8" rx="6"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Pins & Routes',
+    tag: 'stylized',
+    desc: 'Subtle continents with pin markers and a dotted route line connecting highlighted regions.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#EDE4D0' : '#E8E0D0'}" stroke="${hi ? '#C5BBA8' : '#DDD5C4'}" stroke-width="0.5" />`;
+      }).join('');
+      // Draw pins for highlighted regions
+      const hiPins = highlighted.filter(r => PINS[r]).map(r => PINS[r]);
+      const pinsSvg = hiPins.map(([x,y]) =>
+        `<circle cx="${x}" cy="${y}" r="3" fill="#C0392B" stroke="#fff" stroke-width="1"/>` +
+        `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`
+      ).join('');
+      // Route line
+      let routeSvg = '';
+      if (hiPins.length > 1) {
+        const pts = hiPins.map(([x,y]) => `${x},${y}`).join(' ');
+        routeSvg = `<polyline points="${pts}" fill="none" stroke="#C0392B" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>`;
+      }
+      return `<svg viewBox="0 0 220 110">${paths}${routeSvg}${pinsSvg}</svg>`;
+    }
+  },
+  {
+    name: 'Topographic',
+    tag: 'textured',
+    desc: 'Contour lines like a topographic map. Detailed and scientific.',
+    render(highlighted) {
+      let defs = `<defs>
+        <pattern id="topo" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+          <path d="M 0,4 Q 2,2 4,4 Q 6,6 8,4" fill="none" stroke="#C5BBA8" stroke-width="0.4"/>
+        </pattern>
+        <pattern id="topo-hi" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-10)">
+          <path d="M 0,3 Q 1.5,1 3,3 Q 4.5,5 6,3" fill="none" stroke="#B8860B" stroke-width="0.5"/>
+        </pattern>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'rgba(245,197,24,0.2)' : 'rgba(200,190,170,0.15)'}" stroke="${hi ? '#D4A00A' : '#C5BBA8'}" stroke-width="${hi ? 1 : 0.6}" />` +
+          `<path d="${d}" fill="url(#${hi ? 'topo-hi' : 'topo'})" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#FAF6EE" rx="6"/>${defs}${paths}</svg>`;
+    }
+  },
+  {
+    name: 'Parchment',
+    tag: 'textured',
+    desc: 'Aged paper look with warm tones. Old-world explorer vibes.',
+    render(highlighted) {
+      let defs = `<defs>
+        <filter id="parch">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" result="noise"/>
+          <feColorMatrix type="saturate" values="0.1" in="noise" result="gray"/>
+          <feBlend in="SourceGraphic" in2="gray" mode="multiply"/>
+        </filter>
+        <linearGradient id="parch-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F5E6C8"/>
+          <stop offset="50%" stop-color="#EDD9B5"/>
+          <stop offset="100%" stop-color="#E5CFA5"/>
+        </linearGradient>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#D4A00A' : '#C8B898'}" opacity="${hi ? 0.8 : 0.45}"
+          stroke="${hi ? '#8B6914' : '#B0A080'}" stroke-width="${hi ? 1.2 : 0.6}" filter="url(#parch)" />`;
+      }).join('');
+      // Add compass rose hint
+      const compass = `<g transform="translate(195,90)" opacity="0.3">
+        <circle r="6" fill="none" stroke="#8B6914" stroke-width="0.5"/>
+        <line x1="0" y1="-7" x2="0" y2="7" stroke="#8B6914" stroke-width="0.4"/>
+        <line x1="-7" y1="0" x2="7" y2="0" stroke="#8B6914" stroke-width="0.4"/>
+        <text x="0" y="-8" text-anchor="middle" font-size="3" fill="#8B6914" font-family="serif">N</text>
+      </g>`;
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="url(#parch-bg)" rx="6"/>${defs}${paths}${compass}</svg>`;
+    }
+  },
+  {
+    name: 'Heatmap Glow',
+    tag: 'stylized',
+    desc: 'Highlighted regions radiate warm glow. Shows "pineapple influence" spreading.',
+    render(highlighted) {
+      let defs = `<defs>
+        <filter id="heat-glow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="heat-grad">
+          <stop offset="0%" stop-color="#F5C518" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
+        </radialGradient>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#DDD5C4' : '#E8E0D0'}" stroke="#DDD5C4" stroke-width="0.5" />`;
+      }).join('');
+      // Glow circles for highlighted regions
+      const glows = highlighted.filter(r => PINS[r]).map(r => {
+        const [x,y] = PINS[r];
+        return `<circle cx="${x}" cy="${y}" r="14" fill="url(#heat-grad)" filter="url(#heat-glow)"/>` +
+          `<circle cx="${x}" cy="${y}" r="3" fill="#F5C518" opacity="0.9"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110"><rect width="220" height="110" fill="#FAF6EE" rx="6"/>${defs}${paths}${glows}</svg>`;
+    }
+  },
+  {
+    name: 'Blueprint',
+    tag: 'minimal',
+    desc: 'Technical drawing on blue. Grid lines and precise outlines.',
+    render(highlighted) {
+      let defs = `<defs>
+        <pattern id="bp-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.3"/>
+        </pattern>
+      </defs>`;
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? 'rgba(245,197,24,0.2)' : 'none'}"
+          stroke="${hi ? '#F5C518' : 'rgba(255,255,255,0.25)'}" stroke-width="${hi ? 1.2 : 0.6}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">
+        <rect width="220" height="110" fill="#1A3A5C" rx="6"/>
+        <rect width="220" height="110" fill="url(#bp-grid)"/>
+        ${paths}
+      </svg>`;
+    }
+  },
+  {
+    name: 'Silhouette',
+    tag: 'minimal',
+    desc: 'Flat solid shapes. No strokes, no fuss. Bold and modern.',
+    render(highlighted) {
+      const paths = Object.entries(CONTINENTS).map(([id, d]) => {
+        const hi = highlighted.includes(id);
+        return `<path d="${d}" fill="${hi ? '#F5C518' : '#DDD5C4'}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 220 110">${paths}</svg>`;
+    }
+  }
+];
+
+function updateAll() {
+  const highlighted = getHighlightRegions();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = MAP_STYLES.map((style, i) => `
+    <div class="card">
+      <span class="tag ${style.tag}">${style.tag}</span>
+      <h2>${style.name}</h2>
+      <p>${style.desc}</p>
+      <div class="map-preview">${style.render(highlighted)}</div>
+    </div>
+  `).join('');
+}
+
+updateAll();
+</script>
+</body>
+</html>
